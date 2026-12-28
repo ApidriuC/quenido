@@ -45,6 +45,7 @@
     "check": "npm run typecheck && npm run lint && npm test"
   },
   "private": true,
+  "license": "UNLICENSED",
   "overrides": {
     "css-select": "^7.0.0",
     "domutils": "^4.1.2",

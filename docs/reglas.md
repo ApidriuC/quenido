@@ -20,8 +20,10 @@
 - Lo que sale del fondo gasta primero lo separado en *Para ahorrar*; solo si no alcanza, toca la plata del hogar. Lo de ahorrar que no se pone pasa al otro mes.
 - Un aporte de lo mío es privado: la pareja ve crecer el huevito, pero no el movimiento.
 - Quitar un huevito no devuelve la plata. Para devolverla hay que quitar antes sus aportes.
-- En la app del iPhone, los recordatorios los programa cada celular. En la web los guarda el servidor, y la función `supabase/functions/avisos` los manda a su hora, cifrados para que solo los lea ese celular. Pagos: 3 días antes, el día que vence y al otro día. Citas: un día y 2 horas antes; sin hora, el día antes y ese día. Cumpleaños y aniversario: una semana antes y ese día. Huevitos: 3 días antes de acabar el mes, si falta la cuota. Los que no dependen de una cita llegan a las 8:00 a. m.
+- El servidor guarda los recordatorios y los manda a su hora, cifrados para que solo los lea ese celular. Pagos: 3 días antes, el día que vence y al otro día. Citas: un día y 2 horas antes; sin hora, el día antes y ese día. Cumpleaños y aniversario: una semana antes y ese día. Huevitos: 3 días antes de acabar el mes, si falta la cuota. Los que no dependen de una cita llegan a las 8:00 a. m.
 - Se actualizan al abrir la app. Si la pareja paga algo y el otro no la ha abierto, le puede llegar el aviso de un pago ya hecho.
-- El iPhone guarda máximo 64 avisos por app: se programan los 60 más cercanos.
+- Se guardan los 60 avisos más cercanos.
 - Los avisos salen en la pantalla bloqueada, así que no llevan cifras y los pagos propios van sin nombre. Al cerrar sesión se borran.
 - Las noticas se despegan al cambiar el día. Las favoritas se quedan, y solo las quita quien las puso.
+
+[← Volver](../README.md)

@@ -46,3 +46,6 @@ supabase/.branches
 
 # Cloudflare
 .wrangler/
+
+# Guías propias, no se publican
+/notas/
