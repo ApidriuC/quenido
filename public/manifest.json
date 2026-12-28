@@ -1,0 +1,14 @@
+{
+  "id": "/",
+  "name": "Quenido",
+  "short_name": "Quenido",
+  "description": "La plata, las fechas y los planes de los dos, en un solo nido.",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ff9cc3",
+  "theme_color": "#ffd0e1",
+  "icons": [{ "src": "/icon.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" }]
+}

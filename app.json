@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "Quenido",
+    "slug": "quenido",
+    "scheme": "quenido",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#ffd0e1",
+    "ios": {
+      "bundleIdentifier": "app.quenido",
+      "supportsTablet": false,
+      "icon": { "light": "./assets/icon.png", "dark": "./assets/icon-dark.png", "tinted": "./assets/icon-tinted.png" },
+      "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
+    },
+    "android": {
+      "package": "app.quenido",
+      "allowBackup": false,
+      "adaptiveIcon": { "backgroundColor": "#ffd63d", "foregroundImage": "./assets/icon.png" }
+    },
+    "web": { "output": "single", "favicon": "./assets/icon.png" },
+    "plugins": [
+      ["expo-router", { "sitemap": false, "asyncRoutes": { "web": false, "default": false } }],
+      "expo-font",
+      ["expo-secure-store", { "faceIDPermission": false }],
+      ["expo-notifications", { "enableRemoteNotifications": false }],
+      ["expo-splash-screen", {
+        "image": "./assets/icon.png", "imageWidth": 180, "backgroundColor": "#ffd63d",
+        "ios": { "image": "./assets/launch.png", "enableFullScreenImage_legacy": true, "resizeMode": "cover", "backgroundColor": "#ff9cc3" }
+      }]
+    ],
+    "experiments": { "typedRoutes": true }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "quenido",
+  "api": {
+    "schemas": ["public"],
+    "extra_search_path": ["public"],
+    "max_rows": 500
+  },
+  "auth": {
+    "site_url": "quenido://",
+    "additional_redirect_urls": [],
+    "jwt_expiry": 1800,
+    "enable_refresh_token_rotation": true,
+    "refresh_token_reuse_interval": 10,
+    "enable_signup": true,
+    "enable_anonymous_sign_ins": false,
+    "enable_manual_linking": false,
+    "minimum_password_length": 10,
+    "password_requirements": "letters_digits",
+    // Los correos son por hora y para toda la app; lo demás, por conexión cada 5 minutos.
+    "rate_limit": {
+      "email_sent": 60,
+      "token_refresh": 30,
+      "sign_in_sign_ups": 10,
+      "token_verifications": 10
+    },
+    "email": {
+      "enabled": true,
+      "enable_confirmations": true,
+      "double_confirm_changes": true,
+      "secure_password_change": true,
+      "require_current_password": true,
+      "max_frequency": "1m",
+      "otp_length": 6,
+      "otp_expiry": 600,
+      "smtp": {
+        "enabled": true,
+        "host": "smtp-relay.brevo.com",
+        "port": 587,
+        "user": "env(SMTP_USER)",
+        "pass": "env(SMTP_PASS)",
+        "admin_email": "env(SMTP_FROM)",
+        "sender_name": "Quenido"
+      },
+      "template": {
+        "confirmation": { "subject": "Tu código de Quenido es {{ .Token }}", "content_path": "./supabase/templates/confirmation.html" },
+        "recovery": { "subject": "Tu código para cambiar la contraseña", "content_path": "./supabase/templates/recovery.html" },
+        "magic_link": { "subject": "Tu código de Quenido es {{ .Token }}", "content_path": "./supabase/templates/magic_link.html" }
+      },
+      "notification": {
+        "password_changed": { "enabled": true, "subject": "Cambiaste tu contraseña de Quenido", "content_path": "./supabase/templates/password_changed.html" }
+      }
+    },
+    "sms": { "enabled": false }
+  },
+  // La función revisa ella misma quién llama: una persona con sesión o el reloj del servidor.
+  "functions": { "avisos": { "verify_jwt": false } },
+  "storage": { "enabled": false }
+}
