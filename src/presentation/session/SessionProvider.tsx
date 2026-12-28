@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { AppState } from 'react-native';
 import type { AuthEvent } from '../../application/ports';
 import type { Services } from '../../application/services';
+import { needsConsent } from '../../domain/account/privacy';
 import { today, type IsoDate } from '../../domain/calendar/dates';
 import type { NestEvent } from '../../domain/calendar/events';
 import type { Goal } from '../../domain/goals/goals';
@@ -13,7 +14,7 @@ import { done, fail, ok, type Failure, type Result } from '../../domain/shared/r
 export type Flow =
   | { purpose: 'sign_up'; email: string; password: string; contact?: { fullName: string; phone: string; birthDate: string } }
   | { purpose: 'recovery' | 'renewed' | 'linked'; email: string };
-export type Phase = 'starting' | 'guest' | 'recovering' | 'hatching' | 'home' | 'broken';
+export type Phase = 'starting' | 'guest' | 'recovering' | 'consenting' | 'hatching' | 'home' | 'broken';
 
 type Home = { nest: Nest; ledger: Ledger; events: NestEvent[]; goals: Goal[]; notes: Note[] };
 type Session = {
@@ -83,7 +84,7 @@ export function SessionProvider({ services, children }: { services: Services; ch
     if (!userId) return;
     const start = async () => {
       const waiting = pending.current;
-      if (waiting?.purpose === 'sign_up' && waiting.contact && waiting.email === email) await services.nest.saveContact(userId, waiting.contact);
+      if (waiting?.purpose === 'sign_up' && waiting.contact && waiting.email === email && (await services.nest.acceptPrivacy(true)).ok) await services.nest.saveContact(userId, waiting.contact);
       await refresh();
     };
     void start();
@@ -95,7 +96,7 @@ export function SessionProvider({ services, children }: { services: Services; ch
   const session = useMemo<Session>(() => {
     const mine = loaded && loaded.userId === userId ? loaded.result : null, home = userId && mine?.ok ? mine.value : null;
     const failure = mine && !mine.ok ? mine : null;
-    const phase: Phase = !auth ? 'starting' : !auth.user ? 'guest' : auth.recovering ? 'recovering' : failure ? 'broken' : !home ? 'starting' : flow?.purpose === 'sign_up' || flow?.purpose === 'linked' ? 'hatching' : 'home';
+    const phase: Phase = !auth ? 'starting' : !auth.user ? 'guest' : auth.recovering ? 'recovering' : failure ? 'broken' : !home ? 'starting' : needsConsent(home.nest.profile.privacy) ? 'consenting' : flow?.purpose === 'sign_up' || flow?.purpose === 'linked' ? 'hatching' : 'home';
     const live = invite && invite.userId === userId && Date.parse(invite.expiresAt) > (loaded?.at ?? 0) ? invite : null;
     return { services, phase, email, userId, home, date: loaded?.date ?? today(), failure, flow, setFlow, invite: live, setInvite: (next) => setInvite(next && { ...next, userId }), refresh };
   }, [services, auth, loaded, flow, invite, userId, email, refresh]);

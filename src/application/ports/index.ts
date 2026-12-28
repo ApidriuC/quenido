@@ -28,7 +28,8 @@ export interface NestGateway {
   load(userId: string): Promise<Result<Nest>>;
   saveBird(userId: string, bird: Bird): Promise<Result>;
   saveIncome(userId: string, income: number): Promise<Result>;
-  saveProfile(userId: string, profile: Partial<Profile>): Promise<Result>;
+  saveProfile(userId: string, profile: Partial<Omit<Profile, 'privacy'>>): Promise<Result>;
+  acceptPrivacy(version: IsoDate): Promise<Result>;
   savePlan(nestId: string, plan: MonthPlan): Promise<Result>;
   createInvite(): Promise<Result<Invite>>;
   join(code: string): Promise<Result>;

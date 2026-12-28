@@ -1,8 +1,9 @@
 import { ageOn, isRealDate, type IsoDate } from '../calendar/dates';
+import { ADULT_AGE, checkConsent } from './privacy';
 import { PATTERNS } from '../shared/patterns';
 import type { ErrorCode, Issues } from '../shared/result';
 
-export type Registration = { fullName: string; email: string; phone: string; birthDate: IsoDate; password: string };
+export type Registration = { fullName: string; email: string; phone: string; birthDate: IsoDate; password: string; accepted: boolean };
 
 export const CODE_LENGTH = 6;
 export const MIN_PASSWORD = 10;
@@ -22,13 +23,11 @@ export function emailIssue(email: string): ErrorCode | null {
   if (!email) return 'email_required';
   return email.length <= 254 && PATTERNS.email.test(email) ? null : 'email_invalid';
 }
-export function phoneIssue(phone: string): ErrorCode | null {
-  if (!phone) return 'phone_required';
-  return PATTERNS.phone.test(phone) ? null : 'phone_invalid';
-}
+export const phoneIssue = (phone: string): ErrorCode | null => (!phone || PATTERNS.phone.test(phone) ? null : 'phone_invalid');
 export function birthIssue(birth: string, today: IsoDate): ErrorCode | null {
   if (!birth) return 'birth_required';
-  return isRealDate(birth) && birth < today && ageOn(birth, today) <= 120 ? null : 'birth_invalid';
+  if (!isRealDate(birth) || birth >= today || ageOn(birth, today) > 120) return 'birth_invalid';
+  return ageOn(birth, today) < ADULT_AGE ? 'birth_minor' : null;
 }
 export const codeIssue = (code: string): ErrorCode | null => (PATTERNS.code.test(code) ? null : 'code_incomplete');
 
@@ -49,10 +48,10 @@ export const cleanRegistration = (form: Registration): Registration => ({
 });
 
 export function checkRegistration(form: Registration, today: IsoDate): Issues {
-  const { fullName, email, phone, birthDate, password } = cleanRegistration(form);
+  const { fullName, email, phone, birthDate, password, accepted } = cleanRegistration(form);
   return {
     fullName: nameIssue(fullName), email: emailIssue(email), phone: phoneIssue(phone),
-    birthDate: birthIssue(birthDate, today), password: passwordIssue(password, [fullName, mailName(email)]),
+    birthDate: birthIssue(birthDate, today), password: passwordIssue(password, [fullName, mailName(email)]), ...checkConsent(accepted),
   };
 }
 export const checkSignIn = (email: string, password: string): Issues => ({ email: emailIssue(cleanEmail(email)), password: password ? null : 'password_required' });

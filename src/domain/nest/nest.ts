@@ -9,7 +9,7 @@ export type BirdColor = (typeof BIRD_COLORS)[number];
 
 export type Bird = { name: string; color: BirdColor };
 export type Member = { userId: string; seat: Seat; bird: Bird; income: number; birthday: string | null };
-export type Profile = { fullName: string; phone: string | null; birthDate: IsoDate | null; paydays: number[] };
+export type Profile = { fullName: string; phone: string | null; birthDate: IsoDate | null; paydays: number[]; privacy: IsoDate | null };
 export type Nest = { id: string; me: Member; partner: Member | null; plan: MonthPlan; profile: Profile };
 export type Invite = { code: string; expiresAt: string };
 
@@ -43,7 +43,7 @@ export const checkInvite = (code: string): Issues => ({ invite: PATTERNS.invite.
 export const checkProfile = (form: ProfileForm, today: IsoDate): Issues => ({
   birdName: form.birdName ? birdIssue(form.birdName) : null,
   fullName: nameIssue(cleanText(form.fullName, 60)),
-  phone: form.phone ? phoneIssue(cleanPhone(form.phone)) : null,
+  phone: phoneIssue(cleanPhone(form.phone)),
   birthDate: form.birthDate ? birthIssue(form.birthDate, today) : null,
   secondPayday: form.paydays.length > 1 && form.paydays[0] === form.paydays[1] ? 'paydays_same' : null,
 });

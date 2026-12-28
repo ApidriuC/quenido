@@ -1,5 +1,6 @@
 import type { AuthEvent, AuthGateway, CalendarGateway, GoalGateway, MoneyGateway, NestGateway, NoteGateway } from '../../application/ports';
 import type { Practice } from '../../application/services';
+import { PRIVACY_VERSION } from '../../domain/account/privacy';
 import { cleanInvite, type Nest } from '../../domain/nest/nest';
 import { done, fail, ok, type ErrorCode, type Result } from '../../domain/shared/result';
 import { createDemoLife, emptyLife, exampleLife, type Life } from './demoLife';
@@ -12,7 +13,7 @@ const newAccount = (id: string, email: string, password: string, fullName: strin
   id, email, password, confirmed: false, ledger: emptyBook(), life: emptyLife(),
   nest: {
     id: `nest-${id}`, me: { userId: id, seat: 1, income: 0, birthday: null, bird: { name: fullName.split(' ')[0]!, color: 'azul' } }, partner: null,
-    plan: { homeAmount: 0, savingAmount: 0, splitMode: 'half', splitPercent: 50 }, profile: { fullName, phone: null, birthDate: null, paydays: [] },
+    plan: { homeAmount: 0, savingAmount: 0, splitMode: 'half', splitPercent: 50 }, profile: { fullName, phone: null, birthDate: null, paydays: [], privacy: null },
   },
 });
 
@@ -37,7 +38,7 @@ export function createDemoGateways(): Gateways {
         account.life = exampleLife(account.id);
         account.nest = {
           ...nest, me: { ...nest.me, income: 3_600_000, birthday: '03-12' }, partner: { userId: PARTNER, seat: 2, income: 2_400_000, birthday: '05-21', bird: { name: 'Lucía', color: 'coral' } },
-          plan: { ...nest.plan, homeAmount: 3_000_000, savingAmount: 1_500_000 }, profile: { ...nest.profile, phone: '3000000000', birthDate: '1997-03-12', paydays: [15, 31] },
+          plan: { ...nest.plan, homeAmount: 3_000_000, savingAmount: 1_500_000 }, profile: { ...nest.profile, phone: '3000000000', birthDate: '1997-03-12', paydays: [15, 31], privacy: PRIVACY_VERSION },
         };
         accounts.set(account.email, account);
         return enter(account);
@@ -75,6 +76,7 @@ export function createDemoGateways(): Gateways {
       saveBird: (_, bird) => edit((nest) => ({ ...nest, me: { ...nest.me, bird } })),
       saveIncome: (_, income) => edit((nest) => ({ ...nest, me: { ...nest.me, income } })),
       saveProfile: (_, profile) => edit((nest) => { const next = { ...nest.profile, ...profile }; return { ...nest, profile: next, me: { ...nest.me, birthday: next.birthDate?.slice(5) ?? null } }; }),
+      acceptPrivacy: (version) => edit((nest) => ({ ...nest, profile: { ...nest.profile, privacy: version } })),
       savePlan: (_, plan) => edit((nest) => ({ ...nest, plan })),
       createInvite: () => slow(ok({ code: 'NIDO-2M8R-T4HC', expiresAt: new Date(Date.now() + 86_400_000).toISOString() })),
       join: (code) => (code === cleanInvite(INVITE) ? edit((nest) => ({ ...nest, partner: { userId: PARTNER, seat: 2, income: 0, birthday: '05-21', bird: { name: 'Lucía', color: 'coral' } } })) : refuse('invite_invalid')),

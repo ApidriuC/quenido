@@ -54,6 +54,8 @@ No está en las tiendas: se instala desde el navegador en menos de un minuto y q
 
 **¿Mi pareja ve todo?** Ve lo del hogar, las fechas, las metas, las noticas y tu ingreso mensual, porque con él se calcula el reparto. Tus gastos y pagos personales no. De tu cumpleaños ve el día y el mes, nunca el año.
 
+**¿Quién la puede usar?** Personas de 18 años o más. Es gratis.
+
 **¿Funciona sin internet?** No, necesita conexión para que los dos vean lo mismo.
 
 **¿Cómo se actualiza?** Sola, al volver a abrirla.
@@ -69,11 +71,13 @@ No está en las tiendas: se instala desde el navegador en menos de un minuto y q
 - **Cada nido es privado.** Los permisos viven en la base de datos, fila por fila: aunque alguien modifique la app, solo puede ver su propio nido.
 - **Lo mío es mío.** La pareja no ve los movimientos ni los pagos personales.
 - **Con límites.** Hay topes de solicitudes, de códigos equivocados y de filas por nido.
+- **Sin robots.** Crear una cuenta, entrar o pedir un código exige una prueba de Cloudflare Turnstile, que casi nunca pide tocar nada. La revisa el servidor.
 - **Avisos cifrados.** Van cerrados con la llave de cada celular, según el estándar RFC 8291.
-- **Sin anuncios ni rastreadores.** La página solo corre su propio código y solo habla con el servidor de Quenido.
-- **Los ataques son pruebas.** Más de 150 pruebas automáticas; varias intentan leer nidos ajenos, adivinar códigos y colar datos falsos.
+- **Sin anuncios ni rastreadores.** La página solo corre su propio código y el control contra robots de Cloudflare, y solo habla con el servidor de Quenido y con ese control.
+- **Los ataques son pruebas.** Más de 170 pruebas automáticas; varias intentan leer nidos ajenos, aceptar permisos por otra persona, adivinar códigos y colar datos falsos.
+- **Con tu permiso.** Al crear la cuenta aceptas la [política de privacidad](https://quenido.pages.dev/privacy): qué se guarda, para qué, qué ve tu pareja y cómo borrarlo.
 
-Los datos se guardan en Supabase. Como en casi cualquier app, quien administra el servidor podría consultarlos: no guardes aquí contraseñas ni números de cuentas o tarjetas.
+Los datos se guardan en Supabase, en Estados Unidos. Como en casi cualquier app, quien administra el servidor podría consultarlos: no guardes aquí contraseñas ni números de cuentas o tarjetas.
 
 ## 🧱 Cómo está hecha
 

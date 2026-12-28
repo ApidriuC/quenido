@@ -9,7 +9,8 @@ import type { AlertGateway, AuthGateway, CalendarGateway, GoalGateway, MoneyGate
 import { createReminderService } from '../application/reminders/reminderService';
 import type { Practice, Services } from '../application/services';
 import { createPhoneAlerts } from '../infrastructure/alerts/phoneAlerts';
-import { readServerConfig } from '../infrastructure/config/env';
+import { readOwner, readServerConfig, readSiteKey } from '../infrastructure/config/env';
+import { createHumanCheck } from '../infrastructure/human/humanCheck';
 import { randomIds } from '../infrastructure/ids/randomIds';
 import { createChunkedStore } from '../infrastructure/storage/chunkedStore';
 import { deviceVault } from '../infrastructure/storage/deviceVault';
@@ -21,6 +22,8 @@ import { createMoneyGateway } from '../infrastructure/supabase/moneyGateway';
 import { createNestGateway } from '../infrastructure/supabase/nestGateway';
 import { createNoteGateway } from '../infrastructure/supabase/noteGateway';
 import { versions } from '../infrastructure/updates/versions';
+import { humanWords } from '../presentation/copy/human';
+import { color, font } from '../presentation/theme/theme';
 
 type Gateways = { auth: AuthGateway; nests: NestGateway; money: MoneyGateway; calendar: CalendarGateway; goals: GoalGateway; notes: NoteGateway; alerts: AlertGateway; practice: Practice | null };
 
@@ -30,9 +33,10 @@ function connect(): Gateways {
     const { createDemoGateways } = require('../infrastructure/demo/demoGateways') as typeof import('../infrastructure/demo/demoGateways');
     return { ...createDemoGateways(), alerts: createPhoneAlerts(null) };
   }
+  const prove = createHumanCheck(readSiteKey(), { ...humanWords, ink: color.ink, paper: color.white, tint: color.blush, heading: font.semibold, body: font.regular });
   const supabase = createSupabase(readServerConfig(), createChunkedStore(deviceVault));
   return {
-    auth: createAuthGateway(supabase), nests: createNestGateway(supabase), money: createMoneyGateway(supabase),
+    auth: createAuthGateway(supabase, prove), nests: createNestGateway(supabase), money: createMoneyGateway(supabase),
     calendar: createCalendarGateway(supabase), goals: createGoalGateway(supabase), notes: createNoteGateway(supabase), alerts: createPhoneAlerts(supabase), practice: null,
   };
 }
@@ -42,6 +46,6 @@ export function createServices(): Services {
   return {
     account: createAccountService({ auth, guard, clock }), nest: createNestService({ nests, guard, clock }), money: createMoneyService({ money, ids, clock }),
     calendar: createCalendarService({ calendar, ids, clock }), goals: createGoalService({ goals, ids }), notes: createNoteService({ notes, ids, clock }),
-    reminders: createReminderService({ alerts, store: deviceVault, clock }), versions, practice,
+    reminders: createReminderService({ alerts, store: deviceVault, clock }), versions, owner: readOwner(), practice,
   };
 }

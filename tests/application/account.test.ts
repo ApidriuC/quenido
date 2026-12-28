@@ -8,7 +8,7 @@ import { cleanInvite } from '../../src/domain/nest/nest';
 import { done, fail } from '../../src/domain/shared/result';
 
 const memory = () => { const data = new Map<string, string>(); return { read: async (k: string) => data.get(k) ?? null, write: async (k: string, v: string) => void data.set(k, v), remove: async (k: string) => void data.delete(k) }; };
-const form = { fullName: ' Ana Pérez ', email: ' ANA@Ejemplo.com ', phone: '300 000 0000', birthDate: '1997-03-12', password: 'cafe con 3 panes' };
+const form = { fullName: ' Ana Pérez ', email: ' ANA@Ejemplo.com ', phone: '300 000 0000', birthDate: '1997-03-12', password: 'cafe con 3 panes', accepted: true };
 
 let now: number, auth: { [K in keyof AuthGateway]: ReturnType<typeof vi.fn> }, nests: { join: ReturnType<typeof vi.fn> };
 let account: ReturnType<typeof createAccountService>, nest: ReturnType<typeof createNestService>;
@@ -27,16 +27,19 @@ describe('crear la cuenta', () => {
     expect(await account.register(form)).toMatchObject({ ok: true, value: { email: 'ana@ejemplo.com', phone: '3000000000' } });
     expect(auth.signUp).toHaveBeenCalledWith({ email: 'ana@ejemplo.com', fullName: 'Ana Pérez', password: form.password });
   });
+  it('el celular es opcional', async () => {
+    expect(await account.register({ ...form, phone: '' })).toMatchObject({ ok: true, value: { phone: '' } });
+  });
   it('explica qué falta sin llamar al servidor', async () => {
-    const cases = { name_required: { fullName: ' \u200b ' }, email_invalid: { email: 'ana@' }, phone_invalid: { phone: '300' }, birth_required: { birthDate: '' }, birth_invalid: { birthDate: '2027-01-01' }, password_short: { password: 'corta1' } };
+    const cases = { name_required: { fullName: ' \u200b ' }, email_invalid: { email: 'ana@' }, phone_invalid: { phone: '300' }, birth_required: { birthDate: '' }, birth_invalid: { birthDate: '2027-01-01' }, birth_minor: { birthDate: '2010-05-01' }, privacy_required: { accepted: false }, password_short: { password: 'corta1' } };
     for (const [code, change] of Object.entries(cases)) expect(await account.register({ ...form, ...change })).toMatchObject({ ok: false, code });
     expect(auth.signUp).not.toHaveBeenCalled();
   });
 });
 
 it('marca todos los campos malos a la vez', async () => {
-  expect(await account.register({ fullName: 'An4', email: 'ana@mal', phone: '123', birthDate: '', password: 'corta' })).toEqual({
-    ok: false, code: 'name_invalid', fields: { fullName: 'name_invalid', email: 'email_invalid', phone: 'phone_invalid', birthDate: 'birth_required', password: 'password_short' },
+  expect(await account.register({ fullName: 'An4', email: 'ana@mal', phone: '123', birthDate: '', password: 'corta', accepted: false })).toEqual({
+    ok: false, code: 'name_invalid', fields: { fullName: 'name_invalid', email: 'email_invalid', phone: 'phone_invalid', birthDate: 'birth_required', password: 'password_short', privacy: 'privacy_required' },
   });
   expect(await account.signIn('', '')).toMatchObject({ fields: { email: 'email_required', password: 'password_required' } });
 });

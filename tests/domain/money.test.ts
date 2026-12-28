@@ -101,7 +101,7 @@ describe('pagos', () => {
 
 describe('resumen del mes', () => {
   const member = (userId: string, seat: 1 | 2, income: number) => ({ userId, seat, income, birthday: null, bird: { name: userId, color: 'azul' as const } });
-  const nest = { id: 'nido', me: member('ana', 1, 3_600_000), partner: member('beto', 2, 2_400_000), plan, profile: { fullName: 'Ana', phone: null, birthDate: null, paydays: [] } };
+  const nest = { id: 'nido', me: member('ana', 1, 3_600_000), partner: member('beto', 2, 2_400_000), plan, profile: { fullName: 'Ana', phone: null, birthDate: null, paydays: [], privacy: null } };
   const bill = (id: string, dueDay: number, amount: number, personal = false): Bill => ({ id, ownerId: 'ana', name: id, icon: 'luz', amount, dueDay, personal, main: false, createdOn: '2026-12-01' });
   const bills = [bill('arriendo', 5, 1_400_000), bill('luz', 30, 140_000), bill('gimnasio', 29, 90_000, true)];
 

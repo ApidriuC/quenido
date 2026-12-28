@@ -1,4 +1,5 @@
 import { cleanPhone, cleanText } from '../../domain/account/credentials';
+import { PRIVACY_VERSION, checkConsent } from '../../domain/account/privacy';
 import { today } from '../../domain/calendar/dates';
 import { clampMoney } from '../../domain/money/money';
 import { isValidPlan, type MonthPlan } from '../../domain/money/split';
@@ -22,7 +23,11 @@ export function createNestService({ nests, guard, clock }: Dependencies) {
     load: nests.load.bind(nests),
     saveBird,
     saveContact: (userId: string, { fullName, phone, birthDate }: { fullName: string; phone: string; birthDate: string }) =>
-      nests.saveProfile(userId, { fullName, phone, birthDate }),
+      nests.saveProfile(userId, { fullName, phone: phone || null, birthDate }),
+    async acceptPrivacy(accepted: boolean): Promise<Result> {
+      const valid = verdict(checkConsent(accepted));
+      return valid.ok ? nests.acceptPrivacy(PRIVACY_VERSION) : valid;
+    },
     async saveProfile(userId: string, form: ProfileForm): Promise<Result> {
       const valid = verdict(checkProfile(form, today(clock.now())));
       if (!valid.ok) return valid;

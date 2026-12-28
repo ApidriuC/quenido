@@ -5,7 +5,7 @@ export type RemoteError = { code?: string | null; message?: string; status?: num
 const KNOWN: Record<string, ErrorCode> = {
   invalid_credentials: 'bad_credentials', email_not_confirmed: 'email_unconfirmed',
   otp_expired: 'bad_code', otp_disabled: 'bad_code', validation_failed: 'bad_code',
-  over_request_rate_limit: 'too_many_attempts', over_email_send_rate_limit: 'too_many_emails',
+  over_request_rate_limit: 'too_many_attempts', over_email_send_rate_limit: 'too_many_emails', captcha_failed: 'human_unproven',
   weak_password: 'password_simple', same_password: 'same_password', password_set: 'same_password', email_address_invalid: 'email_invalid',
   session_expired: 'session_expired', session_not_found: 'session_expired', refresh_token_not_found: 'session_expired', bad_jwt: 'session_expired',
   PGRST301: 'session_expired', PGRST303: 'session_expired', login_needed: 'session_expired',

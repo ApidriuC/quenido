@@ -1,7 +1,7 @@
 export type ErrorCode =
   | 'offline' | 'unexpected' | 'session_expired' | 'too_many_attempts' | 'too_many_emails'
-  | 'bad_credentials' | 'email_unconfirmed' | 'bad_code' | 'same_password' | 'login_again'
-  | 'name_required' | 'name_invalid' | 'email_required' | 'email_invalid' | 'phone_required' | 'phone_invalid' | 'birth_required' | 'birth_invalid'
+  | 'bad_credentials' | 'email_unconfirmed' | 'bad_code' | 'same_password' | 'login_again' | 'human_unproven'
+  | 'name_required' | 'name_invalid' | 'email_required' | 'email_invalid' | 'phone_invalid' | 'birth_required' | 'birth_invalid' | 'birth_minor' | 'privacy_required'
   | 'password_short' | 'password_simple' | 'password_personal' | 'password_required' | 'password_unsaved' | 'code_incomplete' | 'bird_required'
   | 'invite_invalid' | 'invite_locked' | 'invite_own' | 'invite_incomplete' | 'already_paired' | 'nest_full'
   | 'label_required' | 'label_invalid' | 'amount_required' | 'day_required' | 'date_future' | 'plan_invalid' | 'plan_too_high' | 'time_invalid' | 'saved_too_high' | 'over_goal' | 'note_required' | 'note_kept'
@@ -10,7 +10,7 @@ export type ErrorCode =
 export type FieldName =
   | 'fullName' | 'email' | 'phone' | 'birthDate' | 'password' | 'code' | 'birdName' | 'invite'
   | 'name' | 'amount' | 'movedOn' | 'dueDay' | 'homeAmount' | 'savingAmount'
-  | 'secondPayday' | 'startsOn' | 'startsAt' | 'target' | 'saved' | 'monthly' | 'body';
+  | 'secondPayday' | 'privacy' | 'startsOn' | 'startsAt' | 'target' | 'saved' | 'monthly' | 'body';
 
 export type Issues = Partial<Record<FieldName, ErrorCode | null>>;
 export type Failure = { ok: false; code: ErrorCode; retryAt?: number; fields?: Issues };

@@ -25,6 +25,7 @@ const SCREENS: Record<Exclude<Phase, 'broken'>, string[]> = {
   starting: ['index'],
   guest: ['welcome', 'register', 'verify', 'sign-in', 'forgot'],
   recovering: ['new-password'],
+  consenting: ['consent'],
   hatching: ['bird', 'partner', 'ready'],
   home: ['(tabs)', 'profile', 'edit-profile', 'movement', 'payment', 'bill', 'bills', 'history', 'split', 'event', 'anniversary', 'goal', 'contribution', 'note'],
 };
@@ -42,6 +43,7 @@ function Routes() {
       {Object.entries(SCREENS).map(([name, screens]) => (
         <Stack.Protected key={name} guard={name === stage} redirectTo={landing}>{screens.map((screen) => <Stack.Screen key={screen} name={screen} options={optionsOf(screen)} />)}</Stack.Protected>
       ))}
+      <Stack.Screen name="privacy" />
     </Stack>
   );
 }

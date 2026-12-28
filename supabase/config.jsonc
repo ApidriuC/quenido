@@ -24,6 +24,7 @@
       "sign_in_sign_ups": 10,
       "token_verifications": 10
     },
+    "captcha": { "enabled": true, "provider": "turnstile", "secret": "env(TURNSTILE_SECRET)" },
     "email": {
       "enabled": true,
       "enable_confirmations": true,

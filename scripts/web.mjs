@@ -5,7 +5,13 @@ import { fileURLToPath } from 'node:url';
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), OUT = path.join(APP, 'dist');
 process.loadEnvFile(path.join(APP, '.env.local'));
-const server = new URL(process.env.EXPO_PUBLIC_SUPABASE_URL ?? '').origin;
+const server = new URL(process.env.EXPO_PUBLIC_SUPABASE_URL ?? '').origin, siteKey = process.env.EXPO_PUBLIC_TURNSTILE_SITE_KEY ?? '', shield = 'https://challenges.cloudflare.com';
+const demanded = readFileSync(path.join(APP, 'supabase/config.jsonc'), 'utf8').includes('"captcha"');
+if (siteKey ? !/^0x[\w-]{20,24}$/.test(siteKey) : demanded) throw new Error('Revisa EXPO_PUBLIC_TURNSTILE_SITE_KEY en .env.local: va la clave del sitio, no la secreta. Sin ella nadie podría entrar.');
+
+const missing = ['NAME', 'CITY', 'EMAIL', 'PHONE', 'ADDRESS'].map((name) => `EXPO_PUBLIC_OWNER_${name}`).filter((name) => !process.env[name]?.trim());
+if (missing.some((name) => /NAME|CITY|EMAIL/.test(name))) throw new Error(`La política de privacidad debe decir quién responde. Completa en .env.local: ${missing.join(', ')}.`);
+if (missing.length) console.warn(`Ojo: la política sale sin ${missing.join(' ni ')}, y la norma los pide.`);
 
 rmSync(OUT, { recursive: true, force: true });
 execSync('npx --no-install expo export --platform web --output-dir dist', { cwd: APP, stdio: 'inherit' });
@@ -19,9 +25,9 @@ cpSync(path.join(OUT, 'assets/node_modules'), path.join(OUT, 'assets/lib'), { re
 rmSync(path.join(OUT, 'assets/node_modules'), { recursive: true, maxRetries: 5, retryDelay: 200 });
 for (const file of filesOf(path.join(OUT, '_expo'))) writeFileSync(file, readFileSync(file, 'utf8').replaceAll('/assets/node_modules/', '/assets/lib/'));
 
-// La página solo puede correr su propio código y hablar con el servidor de Quenido.
+// La página solo puede correr su propio código y el control contra robots, y hablar con el servidor de Quenido.
 const policy = {
-  'default-src': "'none'", 'script-src': "'self'", 'style-src': "'self' 'unsafe-inline'", 'font-src': "'self'", 'img-src': "'self' data:", 'manifest-src': "'self'", 'worker-src': "'self'",
+  'default-src': "'none'", 'script-src': `'self' ${shield}`, 'frame-src': shield, 'style-src': "'self' 'unsafe-inline'", 'font-src': "'self'", 'img-src': "'self' data:", 'manifest-src': "'self'", 'worker-src': "'self'",
   'connect-src': `'self' ${server}`, 'base-uri': "'none'", 'form-action': "'none'", 'frame-ancestors': "'none'", 'upgrade-insecure-requests': '',
 };
 const headers = {
@@ -37,7 +43,7 @@ writeFileSync(path.join(OUT, '_headers'), `${[
 ].join('\n\n')}\n`);
 
 const files = filesOf(OUT);
-const leaks = files.filter((file) => /\.(js|html|json|map)$/.test(file) && /sb_secret_\w{8}|service_role|xsmtpsib-\w{8}|482719/.test(readFileSync(file, 'utf8')));
+const leaks = files.filter((file) => /\.(js|html|json|map)$/.test(file) && /sb_secret_\w{8}|service_role|xsmtpsib-\w{8}|0x4AAAA[\w-]{27,}|482719/.test(readFileSync(file, 'utf8')));
 const connected = files.some((file) => file.endsWith('.js') && readFileSync(file, 'utf8').includes(server));
 if (!connected || leaks.length || files.some((file) => /\.map$|\.env/.test(file))) { rmSync(OUT, { recursive: true }); throw new Error(`La versión web no se puede publicar y se borró: ${connected ? 'lleva algo que debe quedar por fuera' : 'no quedó conectada al servidor'}.`); }
 console.log(`Lista en dist: ${files.length} archivos.`);
