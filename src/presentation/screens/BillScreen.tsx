@@ -28,7 +28,7 @@ function BillForm({ old, personal }: { old: Bill | null; personal: boolean }) {
   const change = (part: Partial<BillDraft>) => setDraft((now) => ({ ...now, ...part })), form = useAction(() => checkBill(draft)), theirs = old !== null && !old.personal && old.ownerId !== nest.me.userId;
   const finish = (text: string) => () => { cheer(text); router.back(); };
   const save = () => form.run(() => saveAndLook(() => money.saveBill(id, draft, !old)), finish('¡Pago guardado!'));
-  const drop = () => form.run(() => saveAndLook(() => money.removeBill(id)), finish('Listo, lo quitamos'));
+  const drop = () => form.run(() => saveAndLook(() => money.removeBill(id), { gone: [id] }), finish('Listo, lo quitamos'));
   return (
     <Sheet title={old ? 'Editar pago' : 'Nuevo pago'} form={form} save="Guardar" onSave={() => void save()} drop={old ? 'Quitar' : undefined} onDrop={() => void drop()}>
       <Field label="Nombre" name="name" placeholder="Ej.: datos móviles" autoComplete="off" maxLength={60} value={draft.name} onChangeText={(name) => change({ name })} />

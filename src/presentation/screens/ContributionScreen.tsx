@@ -48,7 +48,7 @@ function ContributionForm({ old, goal }: { old: Movement | null; goal: Goal | nu
   const before = leftAfter(nest, ledger, date, { ...draft, amount: 0 }, id), after = leftAfter(nest, ledger, date, draft, id), own = draft.source === 'own', [afterText, left] = whatIsLeft(own, before, after);
   const finish = (text: string, sound?: SoundName) => () => { cheer(text, sound); router.back(); };
   const born = empty && draft.amount >= room ? empty.name : '', save = () => form.run(() => saveAndLook(() => money.saveMovement(id, draft, !old, most)), born ? finish(`¡Nació ${born}!`, 'hatch') : finish(old ? '¡Cambio guardado!' : `¡+${formatMoney(draft.amount)} para ${draft.name}!`, 'egg'));
-  const drop = () => form.run(() => saveAndLook(() => money.removeMovement(id)), finish('Listo, la plata volvió'));
+  const drop = () => form.run(() => saveAndLook(() => money.removeMovement(id), { stays: true }), finish('Listo, la plata volvió'));
   const quick: [string, string][] = [...(quota && quota < room ? [[String(quota), `Lo del mes: ${formatMoney(quota)}`] as [string, string]] : []), ...(room ? [[String(room), `Todo lo que falta: ${formatMoney(room)}`] as [string, string]] : [])];
   return (
     <Sheet title={old ? `Aporte: ${draft.name}` : `Para ${draft.name}`} form={form} save={old ? 'Guardar' : 'Poner plata'} onSave={() => void save()} drop={old ? 'Quitar' : undefined} onDrop={() => void drop()}>

@@ -27,7 +27,7 @@ function ChoreForm({ old, usual }: { old: Chore | null; usual?: [string, string]
   const [draft, setDraft] = useState<ChoreDraft>(() => (old ? draftOf(old, date, nest) : { ...newChore(nest), ...(usual && { name: usual[0], icon: usual[1] }) })), form = useAction(() => checkChore(draft));
   const change = (part: Partial<ChoreDraft>) => setDraft((now) => ({ ...now, ...part })), finish = (text: string) => () => { cheer(text); router.back(); };
   const save = () => form.run(() => saveAndLook(async () => { await settled(); return service.save(id, draft, old, nest); }), finish(old ? '¡Oficio actualizado!' : '¡Oficio nuevo en la casa!'));
-  const drop = () => form.run(() => saveAndLook(async () => { await settled(); return service.remove(id); }), finish('Listo, lo quitamos'));
+  const drop = () => form.run(() => saveAndLook(async () => { await settled(); return service.remove(id); }, { gone: [id] }), finish('Listo, lo quitamos'));
   const ideas = old || draft.name ? [] : usualChores(chores), turn: Turn = draft.rotates ? 'both' : draft.who === partner?.userId ? 'partner' : 'me';
   return (
     <Sheet title={old ? 'Editar oficio' : 'Nuevo oficio'} form={form} save="Guardar" onSave={() => void save()} drop={old ? 'Quitar' : undefined} onDrop={() => void drop()}>

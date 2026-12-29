@@ -70,7 +70,7 @@ function Tile({ label, value, tone }: { label: string; value: string; tone?: str
 function Spending() {
   const { services: { market }, date } = useSession(), { nest, ledger: { movements }, market: { budget } } = useHome(), saveAndLook = useSaving(), cheer = useCheer(), [typed, setTyped] = useState<number | null>(null), form = useAction();
   const { purchases, spent, before, lastMonth, left, part } = marketSpending(movements, budget, date), over = left !== null && left < 0, wanted = typed ?? budget, changed = wanted !== budget;
-  const save = () => { if (changed) void form.run(() => saveAndLook(() => market.saveBudget(nest.id, wanted), true), () => { setTyped(null); cheer('¡Tope guardado!'); }); };
+  const save = () => { if (changed) void form.run(() => saveAndLook(() => market.saveBudget(nest.id, wanted), { stays: true }), () => { setTyped(null); cheer('¡Tope guardado!'); }); };
   return (
     <>
       <View style={styles.spent}>

@@ -1,4 +1,5 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
+import { staying } from '../../application/home/gone';
 import { checkWant, readThing, type Thing } from '../../domain/market/market';
 import { done, fail, verdict, type Result } from '../../domain/shared/result';
 import { useSession } from './SessionProvider';
@@ -13,10 +14,10 @@ const Context = createContext<MarketList>({ things: [], error: '', add: async ()
 export const useMarket = () => useContext(Context);
 
 export function MarketProvider({ children }: { children: ReactNode }) {
-  const { services: { market }, userId, home } = useSession(), { changes, setChanges, error, send, settled } = useOutbox(NOTHING), saved = home?.market.things ?? EMPTY;
+  const { services: { market }, userId, home, gone } = useSession(), { changes, setChanges, error, send, settled } = useOutbox(NOTHING), saved = home?.market.things ?? EMPTY;
 
   const value = useMemo<MarketList>(() => {
-    const things = [...saved, ...changes.added.filter(({ id }) => !saved.some((thing) => thing.id === id))].map((thing) => ({ ...thing, got: changes.marks[thing.id] ?? thing.got }));
+    const things = [...saved, ...staying(changes.added, gone).filter(({ id }) => !saved.some((thing) => thing.id === id))].map((thing) => ({ ...thing, got: changes.marks[thing.id] ?? thing.got }));
     return {
       things, error, settled,
       async add(text) {
@@ -32,6 +33,6 @@ export function MarketProvider({ children }: { children: ReactNode }) {
         send(name, () => market.mark(id, !got));
       },
     };
-  }, [saved, changes, setChanges, error, send, settled, market, userId]);
+  }, [saved, gone, changes, setChanges, error, send, settled, market, userId]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

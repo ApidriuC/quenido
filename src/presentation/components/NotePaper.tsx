@@ -27,7 +27,7 @@ export const Pin = ({ fill = color.heart as string, size = 26 }: { fill?: string
 export function NotePaper({ note, nest, now }: { note: Note; nest: Nest; now: IsoDate }) {
   const { services } = useSession(), saveAndLook = useSaving(), cheer = useCheer(), { busy, error, run } = useAction(), [sure, setSure] = useState(false);
   const look = lookOf(note.id), day = writtenOn(note), fresh = day === now, author = ownerName(note.authorId, nest), kept = busy ? !note.kept : note.kept;
-  const toggle = () => { setSure(false); void run(() => saveAndLook(() => services.notes.keep(note, nest.me.userId), true), () => { if (!note.kept) cheer('¡Notica favorita!'); }); };
+  const toggle = () => { setSure(false); void run(() => saveAndLook(() => services.notes.keep(note, nest.me.userId), { stays: true }), () => { if (!note.kept) cheer('¡Notica favorita!'); }); };
   return (
     <View style={[styles.paper, { backgroundColor: note.paper, transform: [{ rotate: `${TURNS[look]}deg` }] }]}>
       <Pin fill={PINS[look]} />

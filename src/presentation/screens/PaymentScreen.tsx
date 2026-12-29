@@ -44,7 +44,7 @@ function PaymentForm({ old, start }: { old: Movement | null; start: MovementDraf
   const change = (part: Partial<MovementDraft>) => setDraft((now) => ({ ...now, ...part })), form = useAction(() => checkMovement(draft, date));
   const finish = (text: string, sound?: SoundName) => () => { cheer(text, sound); router.back(); };
   const save = () => form.run(() => saveAndLook(() => money.saveMovement(id, draft, !old)), finish(old ? '¡Cambio guardado!' : `¡${draft.name} al día!`, old ? 'coin' : 'party'));
-  const drop = () => form.run(() => saveAndLook(() => money.removeMovement(id)), finish(`${draft.name} vuelve a pendientes`));
+  const drop = () => form.run(() => saveAndLook(() => money.removeMovement(id), { gone: [id] }), finish(`${draft.name} vuelve a pendientes`));
   const after = draft.amount && sameMonth(draft.movedOn, date) ? leftAfter(nest, ledger, date, draft, id)[draft.source] : null;
   return (
     <Sheet title={old ? `Pago: ${draft.name}` : `Pagar ${lowerFirst(draft.name)}`} form={form} save={old ? 'Guardar' : 'Registrar pago'} onSave={() => void save()} drop={old ? 'Deshacer' : undefined} onDrop={() => void drop()}>

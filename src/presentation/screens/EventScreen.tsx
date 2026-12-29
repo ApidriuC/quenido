@@ -30,7 +30,7 @@ function EventForm({ old, day }: { old: NestEvent | null; day: IsoDate }) {
   const change = (part: Partial<EventDraft>) => setDraft((now) => ({ ...now, ...part })), form = useAction(() => checkEvent(draft)), special = draft.kind === 'special';
   const show = () => router.dismissTo({ pathname: '/dates', params: { day: (special && nextOccurrence(draft, date)) || draft.startsOn, at: String(Date.now()) } });
   const save = () => form.run(() => saveAndLook(() => calendar.save(id, draft, !old)), () => { cheer('¡Fecha guardada!'); show(); });
-  const drop = () => form.run(() => saveAndLook(() => calendar.remove(id)), () => { cheer('Listo, lo quitamos'); router.back(); });
+  const drop = () => form.run(() => saveAndLook(() => calendar.remove(id), { gone: [id] }), () => { cheer('Listo, lo quitamos'); router.back(); });
   return (
     <Sheet title={old ? 'Editar fecha' : 'Nueva fecha'} form={form} save="Guardar" onSave={() => void save()} drop={old ? 'Quitar' : undefined} onDrop={() => void drop()}>
       <Field label="Nombre" name="name" placeholder="Ej.: cita, cumpleaños" autoComplete="off" maxLength={60} value={draft.title} onChangeText={(title) => change({ title })} />

@@ -35,7 +35,7 @@ function MovementForm({ old, flow, source }: { old: Movement | null; flow: 'in' 
   const ready = { ...draft, name: draft.name.trim() ? draft.name : iconOf(draft.icon).label }, form = useAction(() => checkMovement(ready, date)), gain = draft.flow === 'in';
   const finish = (text: string, sound?: SoundName) => () => { cheer(text, sound); router.back(); };
   const save = () => form.run(() => saveAndLook(() => money.saveMovement(id, ready, !old)), finish(old ? '¡Cambio guardado!' : `${gain ? '¡Ingreso' : '¡Gasto'} de ${formatMoney(draft.amount)} anotado!`, 'coin'));
-  const drop = () => form.run(() => saveAndLook(() => money.removeMovement(id)), finish('Listo, lo quitamos'));
+  const drop = () => form.run(() => saveAndLook(() => money.removeMovement(id), { gone: [id] }), finish('Listo, lo quitamos'));
   const after = draft.amount && sameMonth(draft.movedOn, date) ? leftAfter(nest, ledger, date, draft, id)[draft.source] : null;
   return (
     <Sheet title={`${old ? 'Editar' : 'Nuevo'} ${gain ? 'ingreso' : 'gasto'}`} form={form} save={gain ? 'Guardar ingreso' : 'Guardar gasto'} onSave={() => void save()} drop={old ? 'Quitar' : undefined} onDrop={() => void drop()}>

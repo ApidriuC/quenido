@@ -29,7 +29,7 @@ function GoalForm({ old }: { old: Goal | null }) {
   const [draft, setDraft] = useState<GoalDraft>(() => old ?? { name: '', target: 0, saved: 0, monthly: 0, accessory: 'nada', color: '#ffd63d' });
   const change = (part: Partial<GoalDraft>) => setDraft((now) => ({ ...now, ...part })), form = useAction(() => checkGoal(draft)), months = draft.monthly <= draft.target ? monthsLeft(draft) : null, finish = (text: string) => () => { cheer(text); router.back(); };
   const save = () => form.run(() => saveAndLook(() => goals.save(id, draft, old)), finish('¡Huevito guardado!'));
-  const drop = () => form.run(() => saveAndLook(() => goals.remove(id)), finish('Listo, lo quitamos'));
+  const drop = () => form.run(() => saveAndLook(() => goals.remove(id), { gone: [id] }), finish('Listo, lo quitamos'));
   return (
     <Sheet title={old ? 'Personalizar huevito' : 'Nuevo huevito'} form={form} save="Guardar" onSave={() => void save()} drop={old ? 'Quitar' : undefined} onDrop={() => void drop()}>
       <View style={styles.top}>

@@ -23,7 +23,7 @@ function ThingForm({ old, others }: { old: Thing; others: Thing[] }) {
   const [draft, setDraft] = useState<ThingDraft>({ name: old.name, quantity: old.quantity, aisle: old.aisle }), form = useAction(() => checkThing(draft, others));
   const change = (part: Partial<ThingDraft>) => setDraft((now) => ({ ...now, ...part })), finish = (text: string) => () => { cheer(text); router.back(); };
   const save = () => form.run(() => saveAndLook(async () => { await settled(); return market.edit(id, draft, others); }), finish('¡Cambio guardado!'));
-  const drop = () => form.run(() => saveAndLook(async () => { await settled(); return market.remove(id); }), finish('Listo, lo quitamos'));
+  const drop = () => form.run(() => saveAndLook(async () => { await settled(); return market.remove(id); }, { gone: [id] }), finish('Listo, lo quitamos'));
   return (
     <Sheet title="Editar producto" form={form} save="Guardar" onSave={() => void save()} drop="Quitar" onDrop={() => void drop()}>
       <Field label="¿Qué es?" name="name" autoComplete="off" maxLength={MAX_THING} value={draft.name} onChangeText={(name) => change({ name })} />

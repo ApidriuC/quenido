@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
+import { withoutGone, type Gone } from '../../application/home/gone';
 import type { Home } from '../../application/home/homeService';
 import type { AuthEvent } from '../../application/ports';
 import type { Services } from '../../application/services';
@@ -20,11 +21,12 @@ type Session = {
   flow: Flow | null; setFlow: (flow: Flow | null) => void;
   invite: Invite | null; setInvite: (invite: Invite | null) => void;
   refresh: () => Promise<Result>;
+  gone: Gone; hide: (ids: string[]) => void;
 };
 
 type Loaded = { userId: string; result: Result<Home>; date: IsoDate; at: number; origin: Origin };
 
-const REFRESH_GAP = 15_000, LOOK_EVERY = 30_000, PATIENCE = 8_000;
+const REFRESH_GAP = 15_000, LOOK_EVERY = 30_000, PATIENCE = 8_000, NONE: Gone = new Set();
 const Context = createContext<Session | null>(null);
 
 export function useSession(): Session {
@@ -49,6 +51,8 @@ export function SessionProvider({ services, children }: { services: Services; ch
   const [auth, setAuth] = useState<AuthEvent | null>(null);
   const [loaded, setLoaded] = useState<Loaded | null>(null), [online, setOnline] = useState(() => services.connection.on());
   const [flow, setFlow] = useState<Flow | null>(null);
+  // Lo que ya se borró en el servidor sale de la pantalla de una, aunque la actualización se demore o falle.
+  const [gone, setGone] = useState(NONE), hide = useCallback((ids: string[]) => setGone((old) => new Set([...old, ...ids])), [setGone]);
   const [invite, setInvite] = useState<(Invite & { userId: string }) | null>(null);
   const pending = useRef<Flow | null>(null), lastLoad = useRef(0), asked = useRef(0), shown = useRef(0);
   const userId = auth?.user?.id ?? '', email = auth?.user?.email ?? '';
@@ -56,7 +60,7 @@ export function SessionProvider({ services, children }: { services: Services; ch
   useEffect(() => { pending.current = flow; }, [flow]);
   useEffect(() => services.account.watch((event) => {
     // Al salir no queda nada en memoria, ni siquiera lo que venía en camino.
-    if (!event.user) { shown.current = ++asked.current; setLoaded(null); void services.home.forget(); }
+    if (!event.user) { shown.current = ++asked.current; setLoaded(null); setGone(NONE); void services.home.forget(); }
     setAuth((old) => (old && old.user?.id === event.user?.id && old.recovering === event.recovering ? old : event));
   }), [services]);
 
@@ -102,12 +106,12 @@ export function SessionProvider({ services, children }: { services: Services; ch
   useEffect(() => services.connection.watch((on) => { setOnline(on); if (on) void refresh(); }), [services, refresh]);
 
   const session = useMemo<Session>(() => {
-    const mine = loaded && loaded.userId === userId ? loaded.result : null, home = userId && mine?.ok ? mine.value : null;
+    const mine = loaded && loaded.userId === userId ? loaded.result : null, home = userId && mine?.ok ? withoutGone(mine.value, gone) : null;
     const failure = mine && !mine.ok ? mine : null;
     const phase: Phase = !auth ? 'starting' : !auth.user ? 'guest' : auth.recovering ? 'recovering' : failure ? 'broken' : !home ? 'starting' : needsConsent(home.nest.profile.privacy) ? 'consenting' : flow?.purpose === 'sign_up' || flow?.purpose === 'linked' ? 'hatching' : 'home';
     const live = invite && invite.userId === userId && Date.parse(invite.expiresAt) > (loaded?.at ?? 0) ? invite : null;
-    return { services, phase, email, userId, home, origin: loaded?.origin ?? 'server', seenAt: loaded?.at ?? 0, online, date: loaded?.date ?? today(), failure, flow, setFlow, invite: live, setInvite: (next) => setInvite(next && { ...next, userId }), refresh };
-  }, [services, auth, loaded, flow, invite, userId, email, refresh, online]);
+    return { services, phase, email, userId, home, origin: loaded?.origin ?? 'server', seenAt: loaded?.at ?? 0, online, date: loaded?.date ?? today(), failure, flow, setFlow, invite: live, setInvite: (next) => setInvite(next && { ...next, userId }), refresh, gone, hide };
+  }, [services, auth, loaded, flow, invite, userId, email, refresh, online, gone, hide]);
 
   return <Context.Provider value={session}>{children}</Context.Provider>;
 }
