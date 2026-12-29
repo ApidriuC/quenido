@@ -2,10 +2,11 @@ import { useIsFocused, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { nextDecor } from '../../domain/streak/streak';
-import { Bird } from '../art/Bird';
+import { Couple } from '../art/Couple';
 import { BackDecor, FarDecor, FrontDecor } from '../art/decor';
 import { EGG_YELLOW, PeekingEgg } from '../art/Egg';
-import { Couple, Scene } from '../art/Scene';
+import { NestBird } from '../art/Lively';
+import { Scene } from '../art/Scene';
 import { Stage } from '../art/stage';
 import { Columns, Page } from '../components/layout';
 import { useStill } from '../components/motion';
@@ -26,7 +27,7 @@ export function NestScreen() {
   const label = `Nuestro nido${shown.length ? ` con ${listed(shown.map((id) => DECOR_WORDS[id].name.toLowerCase()))}` : ''}`;
   const scene = (height: number, y: number, scale: number, sun: [number, number]) => (
     <Scene height={height} nestY={y} scale={scale} sun={sun} label={label} far={<FarDecor shown={shown} />} front={<FrontDecor shown={shown} alive={alive} />}>
-      <BackDecor shown={shown} alive={alive} />{partner ? <Couple mine={mine} theirs={plumes[partner.bird.color]} crowned={crowned} /> : <><Bird x={136} y={236} plume={mine} crowned={crowned} /><PeekingEgg x={256} y={240} flip look={EGG_YELLOW} /></>}
+      <BackDecor shown={shown} alive={alive} />{partner ? <Couple alive={alive} mine={mine} theirs={plumes[partner.bird.color]} crowned={crowned} /> : <><NestBird x={136} y={236} plume={mine} alive={alive} crowned={crowned} /><PeekingEgg x={256} y={240} flip look={EGG_YELLOW} /></>}
     </Scene>
   );
   const title = <Text weight="bold" size={desk ? 32 : 30} accessibilityRole="header" style={[styles.title, { top: desk ? 26 : header + 4 }, desk && { left: 30 }]}>Nuestro nido</Text>;

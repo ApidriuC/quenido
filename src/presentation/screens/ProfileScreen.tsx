@@ -1,16 +1,17 @@
-import { useRouter } from 'expo-router';
+import { useIsFocused, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { formatPhone } from '../../domain/account/credentials';
 import { ageOn, birthText, today } from '../../domain/calendar/dates';
 import { formatMoney } from '../../domain/money/money';
-import { BirdIcon } from '../art/Bird';
+import { LiveBird } from '../art/Lively';
 import { Portrait } from '../art/Meadow';
 import { Confirm } from '../components/Confirm';
 import { DeleteAccount } from '../components/DeleteAccount';
 import { InviteCard } from '../components/InviteCard';
 import { Columns } from '../components/layout';
+import { Unfold } from '../components/motion';
 import { ReminderCard } from '../components/ReminderCards';
 import { FormScroll } from '../components/form';
 import { BACK, Button, Card, RoundButton, Text, TextButton } from '../components/ui';
@@ -25,14 +26,14 @@ const Fact = ({ label, value }: { label: string; value: string }) => (
 );
 
 export function ProfileScreen() {
-  const router = useRouter(), { services, email, refresh } = useSession(), { me, partner, profile } = useNest(), { top, bottom } = useSafeAreaInsets(), size = useSize();
+  const router = useRouter(), focused = useIsFocused(), { services, email, refresh } = useSession(), { me, partner, profile } = useNest(), { top, bottom } = useSafeAreaInsets(), size = useSize();
   const [asking, setAsking] = useState(false), leaving = useAction(), plume = plumes[me.bird.color];
   useWelcomePartner();
   const leave = () => leaving.run(async () => { const left = await services.nest.leave(); return left.ok ? refresh() : left; }, () => setAsking(false));
   const mine = (
     <>
       <Card style={styles.bird}>
-        <Portrait plume={plume} label={`${me.bird.name} en su paisaje`} />
+        <Portrait plume={plume} label={`${me.bird.name} en su paisaje`} alive={focused} />
         <View style={styles.name}>
           <Text weight="bold" size={30} style={{ maxWidth: '100%' }}>{me.bird.name}</Text>
           <Button label="Personalizar" height={46} onPress={() => router.push('/edit-profile')} />
@@ -52,12 +53,11 @@ export function ProfileScreen() {
         <Card>
           <Text weight="bold" size={20} accessibilityRole="header">Mi pareja</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8 }}>
-            <BirdIcon plume={plume} size={58} /><BirdIcon plume={plumes[partner.bird.color]} size={58} flip />
+            <LiveBird plume={plume} size={58} alive={focused} /><LiveBird plume={plumes[partner.bird.color]} size={58} flip late={0.1} alive={focused} />
             <View style={{ flex: 1 }}><Text weight="semibold" size={17}>{me.bird.name} y {partner.bird.name}</Text><Text size={15} tone={color.soft}>Comparten este nido</Text></View>
           </View>
-          {asking
-            ? <Confirm question="Dejarán de compartir la cuenta, las fechas y las noticas, y se borra el aniversario. ¿Seguro?" yes="Sí, desenlazar" no="Seguir juntos" busy={leaving.busy} error={leaving.error} onYes={leave} onNo={() => setAsking(false)} />
-            : <Button label="Desenlazar" look="ghost" height={46} style={{ marginTop: 12 }} onPress={() => setAsking(true)} />}
+          <Unfold open={asking}><Confirm question="Dejarán de compartir la cuenta, las fechas y las noticas, y se borra el aniversario. ¿Seguro?" yes="Sí, desenlazar" no="Seguir juntos" busy={leaving.busy} error={leaving.error} onYes={leave} onNo={() => setAsking(false)} /></Unfold>
+          <Unfold open={!asking}><Button label="Desenlazar" look="ghost" height={46} style={{ marginTop: 12 }} onPress={() => setAsking(true)} /></Unfold>
         </Card>
       ) : (
         <Card><Text weight="bold" size={20} accessibilityRole="header">Invita a tu pareja al nido</Text><Text size={15} style={{ marginTop: 4, marginBottom: 10 }}>Comparte tu código o escribe el suyo.</Text><InviteCard back={color.blush} /></Card>

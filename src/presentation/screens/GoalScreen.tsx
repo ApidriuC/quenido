@@ -6,6 +6,7 @@ import { GoalEgg } from '../art/GoalEgg';
 import { OUTFITS } from '../art/outfits';
 import { Field, Swatches } from '../components/fields';
 import { Sheet } from '../components/layout';
+import { Pop } from '../components/motion';
 import { AmountField, NARROW } from '../components/money';
 import { Label, Text } from '../components/ui';
 import { GOAL_COLOR_NAMES } from '../copy/swatches';
@@ -32,7 +33,7 @@ function GoalForm({ old }: { old: Goal | null }) {
   return (
     <Sheet title={old ? 'Personalizar huevito' : 'Nuevo huevito'} form={form} save="Guardar" onSave={() => void save()} drop={old ? 'Quitar' : undefined} onDrop={() => void drop()}>
       <View style={styles.top}>
-        <View style={styles.preview}><GoalEgg accessory={draft.accessory} color={draft.color} percent={goalPercent(draft)} width={columns === 3 ? 96 : 116} /></View>
+        <View style={styles.preview}><Pop at={`${draft.color} ${draft.accessory}`}><GoalEgg accessory={draft.accessory} color={draft.color} percent={goalPercent(draft)} width={columns === 3 ? 96 : 116} /></Pop></View>
         <View style={{ flex: 1, gap: 10 }}>
           <Field label="Nombre" name="name" placeholder="Ej.: carro nuevo" autoComplete="off" maxLength={60} value={draft.name} onChangeText={(name) => change({ name })} />
           <AmountField label="Meta" name="target" value={draft.target} onChange={(target) => change({ target })} />
@@ -52,7 +53,7 @@ function GoalForm({ old }: { old: Goal | null }) {
             const on = draft.accessory === accessory, { label } = OUTFITS[accessory];
             return (
               <View key={accessory} style={{ width: `${100 / columns}%`, padding: 4 }}>
-                <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }} onPress={() => change({ accessory })} style={[styles.option, on && { borderColor: color.blue }]}>
+                <Pressable accessibilityRole="button" accessibilityLabel={label} aria-pressed={on} onPress={() => change({ accessory })} style={[styles.option, on && { borderColor: color.blue }]}>
                   <GoalEgg accessory={accessory} color={draft.color} percent={SAMPLE} width={50} /><Text size={13} style={{ textAlign: 'center', lineHeight: 15 }} maxFontSizeMultiplier={1.1}>{label}</Text>
                 </Pressable>
               </View>

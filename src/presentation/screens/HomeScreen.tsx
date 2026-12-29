@@ -5,10 +5,11 @@ import { longDate, type IsoDate } from '../../domain/calendar/dates';
 import { totalSaved } from '../../domain/goals/goals';
 import { formatMoney } from '../../domain/money/money';
 import { latestFrom } from '../../domain/notes/notes';
-import { Bird, BirdIcon } from '../art/Bird';
+import { BirdIcon } from '../art/Bird';
+import { Couple, useKiss } from '../art/Couple';
 import { BackDecor, FarDecor, FrontDecor } from '../art/decor';
 import { EGG_YELLOW, PeekingEgg } from '../art/Egg';
-import { KissCouple, useKiss } from '../art/KissCouple';
+import { NestBird } from '../art/Lively';
 import { PlanNest } from '../art/PlanNest';
 import { Scene } from '../art/Scene';
 import { Stage } from '../art/stage';
@@ -41,7 +42,7 @@ export function HomeScreen() {
   // El dibujo se encoge con la pantalla y el globito no: el nido baja lo necesario para que no tape a los pajaritos.
   const nestY = ((header + 136) * 390) / width + 110, tile = [styles.tile, tight && { paddingHorizontal: 12 }], big = tight ? 20 : 23, small = tight ? 13 : 15;
   const visit = (day?: IsoDate) => () => router.navigate({ pathname: '/dates', params: day ? { day, at: String(Date.now()) } : {} });
-  const label = partner ? 'Los dos pajaritos en su nido' : 'Tu pajarito espera a su pareja', birds = partner ? <KissCouple mine={plume} theirs={plumes[partner.bird.color]} time={time} crowned={crowned} /> : <><Bird x={136} y={236} plume={plume} crowned={crowned} /><PeekingEgg x={256} y={240} flip look={EGG_YELLOW} /></>;
+  const label = partner ? 'Los dos pajaritos en su nido' : 'Tu pajarito espera a su pareja', birds = partner ? <Couple alive={alive} mine={plume} theirs={plumes[partner.bird.color]} time={time} crowned={crowned} /> : <><NestBird x={136} y={236} plume={plume} alive={alive} crowned={crowned} /><PeekingEgg x={256} y={240} flip look={EGG_YELLOW} /></>;
   const inside = <><BackDecor shown={shown} alive={alive} />{birds}</>, extras = { far: <FarDecor shown={shown} />, front: <FrontDecor shown={shown} alive={alive} /> };
   const heading = (
     <View style={[styles.top, { top: desk ? 26 : header + 6 }, desk && { left: 30 }]}>

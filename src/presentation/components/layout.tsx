@@ -1,4 +1,4 @@
-import { useIsFocused, useRouter } from 'expo-router';
+import { useIsFocused, useNavigation, useRoute, useRouter } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Keyboard, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,7 +13,7 @@ import { Enter } from './motion';
 import { Button, CLOSE, ErrorText, RoundButton, Text, TopBar } from './ui';
 import { useSize } from './useSize';
 
-const CLOSEST = 1.6;
+const CLOSEST = 1.6, COVERED = 320;
 
 type FormScreenProps = { form?: Action; art?: ReactNode; aside?: ReactNode; onBack?: () => void; step?: number; gap?: number; children: ReactNode };
 
@@ -87,10 +87,21 @@ function useKeys(on: boolean, onSave: (() => void) | undefined, onClose: () => v
   }, [on]);
 }
 
+// Una ventana se esconde cuando la que le abrieron encima ya entró. La que se está cerrando sigue a la vista hasta salir.
+function useCovered(focused: boolean) {
+  const navigation = useNavigation(), { key } = useRoute(), [covered, setCovered] = useState(false);
+  useEffect(() => {
+    if (focused || !navigation.getState()?.routes.some((route) => route.key === key)) return;
+    const timer = setTimeout(() => setCovered(true), COVERED);
+    return () => { clearTimeout(timer); setCovered(false); };
+  }, [focused, navigation, key]);
+  return covered;
+}
+
 type SheetProps = { title: string; form?: Action; save?: string; onSave?: () => void; drop?: string; onDrop?: () => void; full?: boolean; children: ReactNode };
 
 export function Sheet({ title, form, save, onSave, drop, onDrop, full, children }: SheetProps) {
-  const router = useRouter(), { top, bottom } = useSafeAreaInsets(), keyboard = useKeyboardHeight(), cheer = useCheer(), [sure, setSure] = useState(false), floating = useSize() !== 'phone', focused = useIsFocused();
+  const router = useRouter(), { top, bottom } = useSafeAreaInsets(), keyboard = useKeyboardHeight(), cheer = useCheer(), [sure, setSure] = useState(false), floating = useSize() !== 'phone', focused = useIsFocused(), covered = useCovered(focused);
   useEffect(() => cheer(''), [cheer]);
   useKeys(floating && focused && !form?.busy, onSave, () => router.back());
   const sheet = (
@@ -110,7 +121,7 @@ export function Sheet({ title, form, save, onSave, drop, onDrop, full, children 
   );
   if (!floating) return <View style={[styles.screen, { paddingTop: Platform.OS === 'ios' ? 0 : top, paddingBottom: keyboard }]}>{sheet}</View>;
   return (
-    <View style={[styles.veil, !focused && { display: 'none' }]}>
+    <View style={[styles.veil, covered && { display: 'none' }]}>
       <Pressable aria-hidden focusable={false} onPress={onSave ? undefined : () => router.back()} style={styles.outside} />
       <Enter y={18} style={styles.window}><View role="dialog" aria-modal aria-label={title} style={styles.fit}>{sheet}</View></Enter>
     </View>

@@ -2,7 +2,8 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { checkSignIn, cleanEmail } from '../../domain/account/credentials';
-import { Couple, Scene } from '../art/Scene';
+import { Couple } from '../art/Couple';
+import { Scene } from '../art/Scene';
 import { EmailField, PasswordField } from '../components/fields';
 import { FormScreen } from '../components/layout';
 import { Button, ErrorText, Text, TextButton, Title } from '../components/ui';
@@ -27,7 +28,7 @@ export function SignInScreen() {
   });
   return (
     <FormScreen form={action} onBack={() => (router.canGoBack() ? router.back() : router.replace('/welcome'))} art={
-      <Scene height={344} nestY={262} scale={1.1} sun={[304, 60]} label="Los dos pajaritos en su nido"><Couple mine={plumes.azul} theirs={plumes.coral} asleep={!shown && password !== ''} /></Scene>
+      <Scene height={344} nestY={262} scale={1.1} sun={[304, 60]} label="Los dos pajaritos en su nido"><Couple alive mine={plumes.azul} theirs={plumes.coral} asleep={!shown && password !== ''} /></Scene>
     }>
       <Title note={renewed ? 'Tu contraseña nueva quedó guardada. Entra con ella.' : undefined}>¡Volviste al nido!</Title>
       <EmailField value={email} onChangeText={setEmail} />

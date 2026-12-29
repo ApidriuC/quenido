@@ -88,7 +88,7 @@ export const ColorPicker = ({ value, onPick }: { value: BirdColor; onPick: (valu
 export const Swatches = ({ options, value, onPick }: { options: [string, string][]; value: string; onPick: (value: string) => void }) => (
   <View style={{ flexDirection: 'row', gap: 8 }}>
     {options.map(([id, label]) => (
-      <Pressable key={id} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: value === id }} onPress={() => onPick(id)} style={[styles.pill, { backgroundColor: id, borderColor: value === id ? color.ink : color.white }]} />
+      <Pressable key={id} accessibilityRole="button" accessibilityLabel={label} aria-pressed={value === id} onPress={() => onPick(id)} style={[styles.pill, { backgroundColor: id, borderColor: value === id ? color.ink : color.white }]} />
     ))}
   </View>
 );

@@ -33,10 +33,12 @@ export function useSession(): Session {
   return session;
 }
 
+// Al cerrar la sesión, la pantalla que va saliendo conserva lo último que mostraba hasta que se quita.
 export function useHome(): Home {
-  const { home } = useSession();
-  if (!home) throw new Error('useHome solo sirve con la sesión abierta');
-  return home;
+  const { home } = useSession(), [kept, setKept] = useState(home), shown = home ?? kept;
+  if (home && home !== kept) setKept(home);
+  if (!shown) throw new Error('useHome solo sirve con la sesión abierta');
+  return shown;
 }
 
 export function useNest(): Nest {

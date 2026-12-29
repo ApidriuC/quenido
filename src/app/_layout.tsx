@@ -4,12 +4,12 @@ import { Fredoka_600SemiBold } from '@expo-google-fonts/fredoka/600SemiBold';
 import { Fredoka_700Bold } from '@expo-google-fonts/fredoka/700Bold';
 import { isRunningInExpoGo } from 'expo';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { createServices } from '../composition/services';
+import { Screens, useLooks } from '../presentation/components/Screens';
 import { useSize } from '../presentation/components/useSize';
 import { ArchiveProvider } from '../presentation/session/ArchiveProvider';
 import { Cheer, CheerProvider } from '../presentation/session/CheerProvider';
@@ -21,7 +21,6 @@ import { SessionProvider, useSession, type Phase } from '../presentation/session
 import { StreakProvider } from '../presentation/session/StreakProvider';
 import { UnreadProvider } from '../presentation/session/UnreadProvider';
 import { useNewestVersion } from '../presentation/session/useNewestVersion';
-import { color } from '../presentation/theme/theme';
 
 void SplashScreen.preventAutoHideAsync();
 if (!isRunningInExpoGo()) SplashScreen.setOptions({ fade: true, duration: 350 });
@@ -37,20 +36,19 @@ const SCREENS: Record<Exclude<Phase, 'broken'>, string[]> = {
 const SHEETS = ['movement', 'payment', 'bill', 'bills', 'history', 'split', 'event', 'anniversary', 'goal', 'contribution', 'note', 'thing', 'purchase', 'chore'];
 
 const LANDINGS = Object.values(SCREENS).map(([first]) => first);
-const FLOATING = { presentation: 'transparentModal' as const, contentStyle: { backgroundColor: 'transparent' } };
-const optionsOf = (screen: string, phone: boolean) => (screen === 'tale' ? FLOATING : SHEETS.includes(screen) ? (phone ? { presentation: 'modal' as const } : FLOATING) : LANDINGS.includes(screen) ? { animation: 'fade' as const } : undefined);
+const kindOf = (screen: string) => (screen === 'tale' ? 'story' : SHEETS.includes(screen) ? 'sheet' : LANDINGS.includes(screen) ? 'landing' : 'page');
 
 function Routes() {
-  const { phase, flow } = useSession(), phone = useSize() === 'phone', stage = phase === 'broken' ? 'starting' : phase;
+  const { phase, flow } = useSession(), looks = useLooks(useSize() === 'phone'), stage = phase === 'broken' ? 'starting' : phase;
   const landing = stage === 'guest' && flow?.purpose === 'renewed' ? 'sign-in' : stage === 'hatching' && flow?.purpose === 'linked' ? 'ready' : SCREENS[stage][0];
   useNewestVersion();
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.pink } }}>
+    <Screens screenOptions={looks.every}>
       {Object.entries(SCREENS).map(([name, screens]) => (
-        <Stack.Protected key={name} guard={name === stage} redirectTo={landing}>{screens.map((screen) => <Stack.Screen key={screen} name={screen} options={optionsOf(screen, phone)} />)}</Stack.Protected>
+        <Screens.Protected key={name} guard={name === stage} redirectTo={landing}>{screens.map((screen) => <Screens.Screen key={screen} name={screen} options={looks[kindOf(screen)]} />)}</Screens.Protected>
       ))}
-      <Stack.Screen name="privacy" />
-    </Stack>
+      <Screens.Screen name="privacy" options={looks.page} />
+    </Screens>
   );
 }
 

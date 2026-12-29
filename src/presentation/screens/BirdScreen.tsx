@@ -2,8 +2,8 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { checkBird } from '../../domain/nest/nest';
-import { Bird } from '../art/Bird';
 import { BrokenShell } from '../art/Egg';
+import { NestBird } from '../art/Lively';
 import { Scene } from '../art/Scene';
 import { ColorPicker, Field } from '../components/fields';
 import { FormScreen } from '../components/layout';
@@ -18,7 +18,7 @@ export function BirdScreen() {
   const submit = () => run(async () => { const saved = await services.nest.saveBird(userId, bird); return saved.ok ? refresh() : saved; }, () => router.replace('/partner'));
   return (
     <FormScreen form={action} step={3} art={
-      <Scene height={396} nestY={300} scale={1.5} sun={[70, 80]} label="Un pajarito recién nacido en su nido"><Bird x={196} y={232} plume={plumes[bird.color]} /><BrokenShell x={196} y={232} /></Scene>
+      <Scene height={396} nestY={300} scale={1.5} sun={[70, 80]} label="Un pajarito recién nacido en su nido"><NestBird x={196} y={232} plume={plumes[bird.color]} alive /><BrokenShell x={196} y={232} /></Scene>
     }>
       <Title note="Escoge su color y ponle nombre.">¡Nació tu pajarito!</Title>
       <ColorPicker value={bird.color} onPick={(color) => setBird({ ...bird, color })} />

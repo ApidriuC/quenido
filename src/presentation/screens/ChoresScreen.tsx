@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useIsFocused, useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { longDate } from '../../domain/calendar/dates';
 import { comingDays, myPending, theirPending, usualChores, type Chore } from '../../domain/chores/chores';
@@ -19,14 +19,14 @@ import { color, plumes } from '../theme/theme';
 const ADD = 'Nuevo oficio', FEW = 6;
 
 export function ChoresScreen() {
-  const router = useRouter(), nest = useNest(), { me, partner } = nest, { date } = useSession(), { chores, jobs, error } = useChores(), desk = useSize() === 'desk', narrow = useWindowDimensions().width < NARROW;
+  const router = useRouter(), focused = useIsFocused(), nest = useNest(), { me, partner } = nest, { date } = useSession(), { chores, jobs, error } = useChores(), desk = useSize() === 'desk', narrow = useWindowDimensions().width < NARROW;
   const create = (usual?: [string, string]) => () => router.push({ pathname: '/chore', params: usual ? { name: usual[0], icon: usual[1] } : {} }), edit = (chore: Chore) => () => router.push({ pathname: '/chore', params: { id: chore.id } });
   const mine = plumes[me.bird.color], theirs = partner && plumes[partner.bird.color], busy = myPending(jobs).length > 0, { title, note } = headline(jobs, partner);
 
   const today = (
     <>
       <View style={[styles.hero, { backgroundColor: busy ? color.yellow : color.mint }]}>
-        <ChoreBirds mine={mine} theirs={theirs} busy={busy} theirsBusy={theirPending(jobs).length > 0} width={narrow ? 126 : 158} />
+        <ChoreBirds alive={focused} mine={mine} theirs={theirs} busy={busy} theirsBusy={theirPending(jobs).length > 0} width={narrow ? 126 : 158} />
         <View style={{ flex: 1 }}><Text weight="bold" size={narrow ? 19 : 21}>{title}</Text><Text size={15} style={{ marginTop: 2 }}>{note}</Text></View>
       </View>
       <ErrorText>{error}</ErrorText>
@@ -63,7 +63,7 @@ export function ChoresScreen() {
   );
   const start = (
     <Card style={styles.start}>
-      <ChoreBirds mine={mine} theirs={theirs} busy theirsBusy width={214} />
+      <ChoreBirds alive={focused} mine={mine} theirs={theirs} busy theirsBusy width={214} />
       <Text weight="bold" size={22} style={{ textAlign: 'center' }}>{partner ? 'Repartan los oficios' : 'Arma los oficios de la casa'}</Text>
       <Text style={{ textAlign: 'center' }}>{partner ? 'Escojan qué hay que hacer y qué días. Los turnos se arman solos.' : 'Escoge qué hay que hacer y qué días. Cuando llegue tu pareja, se los turnan.'}</Text>
       <View style={styles.usual}>{usualChores(chores).slice(0, FEW).map((usual) => <Button key={usual[0]} label={`+ ${usual[0]}`} spoken={`Agregar ${usual[0].toLowerCase()}`} look="yellow" height={44} style={{ paddingHorizontal: 14 }} onPress={create(usual)} />)}</View>

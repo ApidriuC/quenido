@@ -29,6 +29,6 @@ export function Bird({ x = 0, y = 0, flip = false, plume, asleep = false, crowne
   );
 }
 
-export function BirdIcon({ plume, size, flip }: { plume: Plume; size: number; flip?: boolean }) {
-  return <Svg width={size} height={size} viewBox="-84 -84 168 148"><Bird plume={plume} flip={flip} /></Svg>;
+export function BirdIcon({ plume, size, flip, asleep }: { plume: Plume; size: number; flip?: boolean; asleep?: boolean }) {
+  return <Svg width={size} height={size} viewBox="-84 -84 168 148"><Bird plume={plume} flip={flip} asleep={asleep} /></Svg>;
 }

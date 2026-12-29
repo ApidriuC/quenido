@@ -1,7 +1,11 @@
 import type { ReactNode } from 'react';
+import { Animated, StyleSheet, View } from 'react-native';
 import { Circle, Ellipse, G, Path, Rect, Svg } from 'react-native-svg';
+import { along, useBlinks, useGesture } from '../components/motion';
 import type { Plume } from '../theme/theme';
 import { Bird } from './Bird';
+import { IDLE_LASTS, IDLE_REST, idlePose, letterPose } from './idle';
+import { Lively } from './Lively';
 import { Cloud, Heart, Tree } from './Scene';
 
 const PETALS = [0, 72, 144, 216, 288].map((turn) => { const at = (turn * Math.PI) / 180; return [Math.sin(at) * 6.5, -Math.cos(at) * 6.5] as const; });
@@ -13,8 +17,8 @@ const Flower = ({ x, y, fill, scale = 1 }: { x: number; y: number; fill: string;
 );
 const Grass = ({ x, y }: { x: number; y: number }) => <Path transform={`translate(${x} ${y})`} d="M0 0C-1-7-4-11-8-14M0 0V-17M0 0C1-7 4-11 8-14" stroke="#2aa583" strokeWidth={3.5} strokeLinecap="round" fill="none" />;
 
-export const Portrait = ({ plume, label }: { plume: Plume; label: string }) => (
-  <Svg width="100%" style={{ aspectRatio: 358 / 232 }} viewBox="0 0 358 232" accessibilityRole="image" accessibilityLabel={label}>
+const Field = () => (
+  <Svg width="100%" height="100%" viewBox="0 0 358 232" style={StyleSheet.absoluteFill}>
     <Rect width={358} height={232} fill="#ff9cc3" />
     <Circle cx={290} cy={56} r={44} fill="#ffb4d1" /><Circle cx={290} cy={56} r={27} fill="#ffd63d" />
     <Cloud x={34} y={58} scale={0.85} /><Cloud x={238} y={98} scale={0.55} />
@@ -24,9 +28,20 @@ export const Portrait = ({ plume, label }: { plume: Plume; label: string }) => (
     <Grass x={92} y={202} /><Grass x={268} y={204} /><Grass x={18} y={222} /><Grass x={338} y={218} />
     <Flower x={52} y={190} fill="#ffffff" /><Flower x={300} y={194} fill="#ffe34d" scale={1.1} /><Flower x={110} y={210} fill="#ffd0e1" scale={0.9} /><Flower x={246} y={212} fill="#ffffff" scale={0.8} />
     <Ellipse cx={179} cy={207} rx={42} ry={6} fill="#451031" opacity={0.2} />
-    <Bird x={179} y={149} plume={plume} />
   </Svg>
 );
+
+const RISE = 24;
+export function Portrait({ plume, label, alive }: { plume: Plume; label: string; alive: boolean }) {
+  const time = useGesture(IDLE_LASTS, IDLE_REST, alive), shut = useBlinks(alive) === 0, layer = (art: ReactNode) => <Svg width="100%" height="100%" viewBox="0 0 358 232">{art}</Svg>;
+  return (
+    <View accessible accessibilityRole="image" accessibilityLabel={label} style={{ width: '100%', aspectRatio: 358 / 232 }}>
+      <Field />
+      <Animated.View style={[StyleSheet.absoluteFill, { opacity: along(time, (at) => letterPose(at).glow), transform: [{ translateY: along(time, (at) => -letterPose(at).rise * RISE) }] }]}>{layer(<><Heart x={226} y={92} scale={1} /><Heart x={246} y={76} scale={0.6} fill="#fff" /></>)}</Animated.View>
+      <Lively time={time} pose={idlePose} unit={1} foot="50% 89%" style={StyleSheet.absoluteFill}>{layer(<Bird x={179} y={149} plume={plume} asleep={shut} />)}</Lively>
+    </View>
+  );
+}
 
 // Cada franja se dibuja varias veces seguidas para que pueda correr sin que se note dónde vuelve a empezar.
 type Strip = { width: number; height: number; children: ReactNode };

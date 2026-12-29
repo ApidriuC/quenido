@@ -2,7 +2,7 @@ import { useIsFocused, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { keptNotes, notesOf } from '../../domain/notes/notes';
-import { MailBird } from '../art/Scene';
+import { MailBird } from '../art/MailBird';
 import { Fridge } from '../components/Fridge';
 import { Page } from '../components/layout';
 import { Slide } from '../components/motion';
@@ -27,7 +27,7 @@ export function NotesScreen() {
     <Page foot={<Button label="Dejar una notica" height={54} onPress={() => router.push('/note')} />}>
       <View style={styles.head}>
         <View style={{ flex: 1 }}><Text weight="bold" size={34} accessibilityRole="header">Noticas</Text><Text>Pegadas en nuestra nevera</Text></View>
-        <MailBird plume={plumes[nest.partner?.bird.color ?? nest.me.bird.color]} width={104} />
+        <MailBird plume={plumes[nest.partner?.bird.color ?? nest.me.bird.color]} width={104} alive={focused} />
       </View>
       <View style={size === 'desk' && { width: 380 }}><Segment options={[['today', 'De hoy'], ['kept', 'Favoritas']]} value={board} onPick={setBoard} /></View>
       <Slide at={board === 'today' ? 0 : 1} style={styles.board}>

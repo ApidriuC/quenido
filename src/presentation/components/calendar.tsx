@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useReducer, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { addDays, birthText, isoDate, monthGrid, monthName, monthTitle, parts, shiftMonth, weekday, weekdayName, type IsoDate } from '../../domain/calendar/dates';
 import { LAST_DAY } from '../../domain/calendar/events';
@@ -13,24 +13,26 @@ import { nearDate } from '../copy/money';
 import { color, plumes, type Plume } from '../theme/theme';
 import { onSpace } from './fields';
 import { FieldIssue, useField, wrongBox } from './form';
+import { Slide, Unfold } from './motion';
 import { BACK, Button, Glyph, Label, NEXT, Pills, Segment, Text, input } from './ui';
 
 const CALENDAR = 'M5 6h14v14H5zM5 11h14M9 4v4M15 4v4', DOWN = 'M6 9l6 6 6-6', CLOCK = 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2';
 export const WEEK = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 type Zoom = 'days' | 'months' | 'years';
+const DEPTH: Record<Zoom, number> = { days: 0, months: 1e5, years: 2e5 };
 
 type FlapProps = { label: string; text: string; name?: FieldName; open: boolean; glyph?: string; back?: string; onToggle: () => void; children?: ReactNode };
 function Flap({ label, text, name, open, glyph = CALENDAR, back, onToggle, children }: FlapProps) {
-  const { box, wrong, issue, fit } = useField(name);
-  useEffect(() => { if (open && box.current) fit(box.current); }, [open, box, fit]);
+  const { box, wrong, issue, fit } = useField(name), [opened, show] = useReducer((times: number) => times + 1, 0);
+  useEffect(() => { if (opened && box.current) fit(box.current); }, [opened, box, fit]);
   return (
     <View ref={box} collapsable={false}>
       <Label>{label}</Label>
-      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={`${label}: ${text}${issue ? `. ${issue}` : ''}`} onPress={onToggle} style={[input, styles.flap, back ? { backgroundColor: back, borderColor: back } : null, wrong && wrongBox]}>
+      <Pressable accessibilityRole="button" aria-expanded={open} accessibilityLabel={`${label}: ${text}${issue ? `. ${issue}` : ''}`} onPress={onToggle} style={[input, styles.flap, back ? { backgroundColor: back, borderColor: back } : null, wrong && wrongBox]}>
         <Glyph d={glyph} size={20} stroke={color.heart} /><Text weight="medium" numberOfLines={1} style={{ flex: 1 }}>{text}</Text><Glyph d={DOWN} size={18} width={2.4} />
       </Pressable>
       <FieldIssue>{issue}</FieldIssue>
-      {open ? children : null}
+      <Unfold open={open} onOpen={show}>{children}</Unfold>
     </View>
   );
 }
@@ -60,7 +62,7 @@ function DatePanel({ value, now, last, start, zoom: first, plume, busy, onPick }
         <Pressable accessibilityRole="button" accessibilityHint="Cambia entre días, meses y años" style={styles.heading} onPress={() => setZoom(zoom === 'days' ? 'months' : 'years')}><Text weight="bold" size={17}>{heading}</Text></Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel="Siguiente" accessibilityState={{ disabled: end }} disabled={end} style={[styles.arrow, end && { opacity: 0.35 }]} onPress={move(1)}><Glyph d={NEXT} /></Pressable>
       </View>
-      <View style={styles.grid}>
+      <Slide at={view.year * 12 + view.month + DEPTH[zoom]} style={styles.grid}>
         {zoom === 'days' ? (
           <>
             {WEEK.map((day, i) => <View key={`d${i}`} style={styles.week} aria-hidden><Text weight="semibold" size={14} tone={color.soft}>{day}</Text></View>)}
@@ -69,7 +71,7 @@ function DatePanel({ value, now, last, start, zoom: first, plume, busy, onPick }
         ) : Array.from({ length: 12 }, (_, i) => (zoom === 'months'
           ? <View key={i} style={styles.box}><Oval label={monthName(i + 1).slice(0, 3)} spoken={monthName(i + 1)} on={chosen?.year === view.year && chosen.month === i + 1} off={isoDate(view.year, i + 1, 1) > last} onPress={() => { setView({ ...view, month: i + 1 }); setZoom('days'); }} /></View>
           : <View key={i} style={styles.box}><Oval label={String(base + i)} on={chosen?.year === base + i} off={base + i > limit.year} onPress={() => { setView({ ...view, year: base + i }); setZoom('months'); }} /></View>))}
-      </View>
+      </Slide>
     </Perch>
   );
 }

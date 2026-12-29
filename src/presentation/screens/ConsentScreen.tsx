@@ -2,7 +2,8 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { checkConsent } from '../../domain/account/privacy';
-import { Couple, Scene } from '../art/Scene';
+import { Couple } from '../art/Couple';
+import { Scene } from '../art/Scene';
 import { DeleteAccount } from '../components/DeleteAccount';
 import { Check } from '../components/fields';
 import { FormScreen } from '../components/layout';
@@ -16,7 +17,7 @@ export function ConsentScreen() {
   const router = useRouter(), { services, refresh } = useSession(), { me, partner } = useNest(), [accepted, setAccepted] = useState(false), action = useAction(() => checkConsent(accepted));
   const save = () => action.run(async () => { const saved = await services.nest.acceptPrivacy(accepted); return saved.ok ? refresh() : saved; });
   return (
-    <FormScreen form={action} art={<Scene height={240} nestY={186} scale={0.9} sun={[304, 50]} label="Los pajaritos en su nido"><Couple mine={plumes[me.bird.color]} theirs={plumes[partner?.bird.color ?? 'gris']} /></Scene>}>
+    <FormScreen form={action} art={<Scene height={240} nestY={186} scale={0.9} sun={[304, 50]} label="Los pajaritos en su nido"><Couple alive mine={plumes[me.bird.color]} theirs={plumes[partner?.bird.color ?? 'gris']} /></Scene>}>
       <Title note="Cuidamos lo que guardas aquí. Léelo y nos das tu permiso para seguir.">Tus datos, claros</Title>
       <Card style={{ gap: 12 }}>
         {privacySummary.map((line) => <View key={line} style={styles.line}><View style={styles.dot} /><Text style={{ flex: 1 }}>{line}</Text></View>)}

@@ -63,21 +63,6 @@ export function Scene({ height, nestY, scale, sun = [304, 84], label, fill = fal
   );
 }
 
-export function Couple({ mine, theirs, asleep, crowned }: { mine: Plume; theirs: Plume; asleep?: boolean; crowned?: boolean }) {
-  return <><Bird x={136} y={236} plume={mine} asleep={asleep} crowned={crowned} /><Bird x={256} y={238} flip plume={theirs} asleep={asleep} crowned={crowned} /><Heart x={196} y={176} scale={1.7} /></>;
-}
-
-export function MailBird({ plume, width }: { plume: Plume; width: number }) {
-  return (
-    <Svg width={width} height={(width * 104) / 140} viewBox="0 0 140 104">
-      <G transform="scale(0.72)">
-        <Bird x={100} y={82} plume={plume} />
-        <G transform="rotate(8 170 96)"><Rect x={146} y={76} width={46} height={32} rx={5} fill="#fff" /><Path d="M146 79l23 16 23-16" stroke="#e01e63" strokeWidth={3} fill="none" /></G>
-      </G>
-    </Svg>
-  );
-}
-
 export function MailFlight({ plume }: { plume: Plume }) {
   const { open, viewBox } = useView(272);
   return (

@@ -12,8 +12,8 @@ import { Bird } from '../art/Bird';
 import { COIN, Coin, coinHeight } from '../art/Coin';
 import { EGG_YELLOW, PeekingEgg } from '../art/Egg';
 import { GoalEgg } from '../art/GoalEgg';
-import { KissCouple, useKiss } from '../art/KissCouple';
-import { Couple, Heart, Nest, Scene } from '../art/Scene';
+import { Couple, useKiss } from '../art/Couple';
+import { Heart, Nest, Scene } from '../art/Scene';
 import { SPENT, monthAfter, monthBefore, savedText, shareText, versus } from '../copy/tale';
 import { color, plumes, type Plume } from '../theme/theme';
 import { Chip } from './icons';
@@ -48,7 +48,7 @@ export function CoverBack({ nest, room }: Pick<StoryProps, 'nest' | 'room'>) {
   const scale = Math.min(1.2, Math.max(0.6, free / 260)), nestY = to - 63 * scale - Math.max(6, (free - 170 * scale) * 0.4);
   return (
     <Scene fill clear height={room.height * unit} nestY={nestY} scale={scale} sun={[316, Math.max(from + 20, nestY - 180 * scale)]} label={nest.partner ? 'Los dos pajaritos en su nido' : 'Tu pajarito en su nido'}>
-      {nest.partner ? <KissCouple mine={mine} theirs={theirs} time={time} /> : <><Bird x={136} y={236} plume={mine} /><PeekingEgg x={256} y={240} flip look={EGG_YELLOW} /></>}
+      {nest.partner ? <Couple mine={mine} theirs={theirs} time={time} /> : <><Bird x={136} y={236} plume={mine} /><PeekingEgg x={256} y={240} flip look={EGG_YELLOW} /></>}
     </Scene>
   );
 }
@@ -199,7 +199,7 @@ export function Eggs({ tale, nest, goals, put, side, room }: StoryProps) {
       <Head side={side} room={room} title={saved ? `Ahorramos ${formatMoney(saved)}` : 'Los huevitos descansaron'} note={savedText(tale)} />
       <Part side={side} late={80} style={{ flex: 1, minHeight: 0, justifyContent: 'center', maxHeight: 340 }}>
         <Svg aria-hidden width="100%" height="100%" viewBox="36 138 320 200">
-          {nest.partner ? <Couple mine={mine} theirs={theirs} asleep={!saved} /> : <><Bird x={136} y={236} plume={mine} asleep={!saved} /><PeekingEgg x={256} y={240} flip look={EGG_YELLOW} /><Heart x={196} y={176} scale={1.4} /></>}<Nest />
+          {nest.partner ? <Couple alive={saved > 0} mine={mine} theirs={theirs} asleep={!saved} /> : <><Bird x={136} y={236} plume={mine} asleep={!saved} /><PeekingEgg x={256} y={240} flip look={EGG_YELLOW} /><Heart x={196} y={176} scale={1.4} /></>}<Nest />
         </Svg>
       </Part>
       <Part side={side} late={160} style={styles.card}>

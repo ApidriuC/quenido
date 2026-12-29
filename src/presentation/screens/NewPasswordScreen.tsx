@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { MIN_PASSWORD, checkNewPassword } from '../../domain/account/credentials';
-import { Couple, Scene } from '../art/Scene';
+import { Couple } from '../art/Couple';
+import { Scene } from '../art/Scene';
 import { PasswordField } from '../components/fields';
 import { FormScreen } from '../components/layout';
 import { Button, ErrorText, Text, TextButton, Title } from '../components/ui';
@@ -20,7 +21,7 @@ export function NewPasswordScreen() {
   });
   return (
     <FormScreen form={action} art={
-      <Scene height={344} nestY={262} scale={1.1} sun={[304, 60]} label="Los dos pajaritos en su nido"><Couple mine={plumes.azul} theirs={plumes.coral} asleep={!shown && password !== ''} /></Scene>
+      <Scene height={344} nestY={262} scale={1.1} sun={[304, 60]} label="Los dos pajaritos en su nido"><Couple alive mine={plumes.azul} theirs={plumes.coral} asleep={!shown && password !== ''} /></Scene>
     }>
       <Title note={`Para ${email}`}>Crea una contraseña nueva</Title>
       <PasswordField label="Contraseña nueva" isNew shown={shown} onToggle={() => setShown(!shown)} value={password} onChangeText={setPassword} onSubmitEditing={submit} />

@@ -101,7 +101,7 @@ export function TaleScreen() {
   const box = phone ? { width, height } : { width: WINDOW.width, height: Math.min(WINDOW.height, height - 48) }, room = { ...box, top: (phone ? Math.max(top, 14) : 14) + 62, bottom: (phone ? Math.max(bottom, 16) : 16) + 80 };
   const left = hasFund(nest.plan) || ledger.start.shared ? ledger.start.shared : null;
   const player = <Player tale={tale} nest={nest} goals={goals} put={ledger.put} left={left} stories={stories} dashes={stories.length + (asking && !tale.before ? 1 : 0)} room={room} onClose={close} />, title = `Resumen de ${monthName(month)}`;
-  if (phone) return <Enter y={60} lasts={FADES} style={{ flex: 1 }}><View role="dialog" aria-modal aria-label={title} style={{ flex: 1 }}>{player}</View></Enter>;
+  if (phone) return <View role="dialog" aria-modal aria-label={title} style={{ flex: 1 }}>{player}</View>;
   return (
     <View style={styles.veil}>
       <Pressable aria-hidden focusable={false} onPress={close} style={StyleSheet.absoluteFill} />

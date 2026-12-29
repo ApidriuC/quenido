@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useIsFocused, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { monthName, parts } from '../../domain/calendar/dates';
@@ -97,12 +97,12 @@ function Spending() {
 }
 
 export function MarketScreen() {
-  const router = useRouter(), desk = useSize() === 'desk', { me } = useNest(), { things } = useMarket(), [view, setView] = useState<'list' | 'spent'>('list'), listing = desk || view === 'list';
+  const router = useRouter(), focused = useIsFocused(), desk = useSize() === 'desk', { me } = useNest(), { things } = useMarket(), [view, setView] = useState<'list' | 'spent'>('list'), listing = desk || view === 'list';
   return (
     <Page foot={listing && things.length ? <Button label="Ya compramos" height={54} onPress={() => router.push('/purchase')} /> : null}>
       <View style={styles.head}>
         <View style={{ flex: 1 }}><Text weight="bold" size={34} accessibilityRole="header">Mercado</Text><Text size={15} style={{ marginTop: 4 }}>{listing ? leftText(missingThings(things).length, things.length) : 'Lo que llevan este mes'}</Text></View>
-        <CartBird plume={plumes[me.bird.color]} width={114} />
+        <CartBird plume={plumes[me.bird.color]} width={114} alive={focused} />
       </View>
       {desk ? <Columns left={<ShoppingList />} right={<Spending />} /> : (
         <>

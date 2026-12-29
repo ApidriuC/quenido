@@ -40,16 +40,17 @@ export function useGlide(target: number) {
   return place;
 }
 
-// «there» sigue en verdadero mientras lo que se cierra termina de salir.
-export function useCurtain(open: boolean) {
-  const still = useStill(), [up] = useState(() => new Animated.Value(0)), [there, setThere] = useState(false);
+// «there» sigue en verdadero mientras lo que se cierra termina de salir, y «rest» cuando ya terminó de abrir.
+export function useCurtain(open: boolean, native = NATIVE) {
+  const still = useStill(), [up] = useState(() => new Animated.Value(open ? 1 : 0)), [there, setThere] = useState(open), [rest, setRest] = useState(open);
   if (open && !there) setThere(true);
+  if (!open && rest) setRest(false);
   useEffect(() => {
-    const move = Animated.timing(up, { ...GLIDE, toValue: open ? 1 : 0, duration: still ? 0 : open ? 320 : 200, useNativeDriver: NATIVE });
-    move.start(({ finished }) => { if (finished && !open) setThere(false); });
+    const move = Animated.timing(up, { ...GLIDE, toValue: open ? 1 : 0, duration: still ? 0 : open ? 320 : 200, useNativeDriver: native });
+    move.start(({ finished }) => { if (!finished) return; if (open) setRest(true); else setThere(false); });
     return () => move.stop();
-  }, [open, still, up]);
-  return { up, there };
+  }, [open, still, up, native]);
+  return { up, there, rest };
 }
 
 export function useLoop(duration: number, stopped = false) {
@@ -61,6 +62,33 @@ export function useLoop(duration: number, stopped = false) {
     return () => { run.stop(); time.setValue(0); };
   }, [duration, stopped, time]);
   return time;
+}
+
+const TIMES = Array.from({ length: 61 }, (_, i) => i / 60), FIRST = 450, WINK_EVERY = 3400, WINK_LASTS = 150;
+export const along = (time: Animated.Value, pose: (at: number) => number) => time.interpolate({ inputRange: TIMES, outputRange: TIMES.map(pose) });
+export const alongTurn = (time: Animated.Value, pose: (at: number) => number) => time.interpolate({ inputRange: TIMES, outputRange: TIMES.map((at) => `${pose(at).toFixed(2)}deg`) });
+
+// Un movimiento corto que se repite después de una pausa. Durante la pausa no se dibuja nada.
+export function useGesture(lasts: number, pause: number, on: boolean, native = NATIVE) {
+  const still = useStill(), [time] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (!on || still) return;
+    const run = Animated.loop(Animated.sequence([Animated.timing(time, { toValue: 1, duration: lasts, easing: Easing.linear, useNativeDriver: native }), Animated.delay(pause)])), timer = setTimeout(() => run.start(), FIRST);
+    return () => { clearTimeout(timer); run.stop(); time.setValue(0); };
+  }, [lasts, pause, on, still, native, time]);
+  return time;
+}
+
+// Dice a quién le toca parpadear en este momento, o -1 si a nadie.
+export function useBlinks(on: boolean, count = 1) {
+  const still = useStill(), [who, setWho] = useState(-1);
+  useEffect(() => {
+    if (!on || still || !count) return;
+    let turn = 0, open: ReturnType<typeof setTimeout> | undefined;
+    const run = setInterval(() => { setWho(turn++ % count); open = setTimeout(() => setWho(-1), WINK_LASTS); }, WINK_EVERY / Math.min(count, 3));
+    return () => { clearInterval(run); clearTimeout(open); setWho(-1); };
+  }, [on, still, count]);
+  return who;
 }
 
 type ThumbProps = { place: Animated.Value; index: number; count: number; gap?: number; box: ViewStyle; style: ViewStyle };
@@ -89,4 +117,30 @@ export function Slide({ at, style, children }: { at: number; style?: StyleProp<V
   return <Enter key={at} x={last.side * SHIFT} still={!last.side} style={style}>{children}</Enter>;
 }
 
-const styles = StyleSheet.create({ rail: { position: 'absolute' } });
+// Da un brinquito cada vez que cambia «at».
+export function Pop({ at, children }: { at: string; children: ReactNode }) {
+  const still = useStill(), [size] = useState(() => new Animated.Value(1)), last = useRef(at);
+  useEffect(() => {
+    if (last.current === at) return;
+    last.current = at;
+    if (still) return;
+    size.setValue(0.86);
+    Animated.spring(size, { toValue: 1, friction: 4, tension: 140, useNativeDriver: NATIVE }).start();
+  }, [at, still, size]);
+  return <Animated.View style={{ transform: [{ scale: size }] }}>{children}</Animated.View>;
+}
+
+// Se despliega empujando lo de abajo. Ya abierto no recorta, para que quepa lo que se asoma por fuera.
+export function Unfold({ open, gap = 0, onOpen, children }: { open: boolean; gap?: number; onOpen?: () => void; children: ReactNode }) {
+  const { up, there, rest } = useCurtain(open, false), [tall, setTall] = useState(0);
+  useEffect(() => { if (rest) onOpen?.(); }, [rest, onOpen]);
+  if (!there) return null;
+  const grow = (from: number, to: number) => up.interpolate({ inputRange: [0, 1], outputRange: [from, to] });
+  return (
+    <Animated.View style={rest ? null : { overflow: 'hidden', opacity: up, height: grow(0, tall), marginBottom: grow(-gap, 0) }}>
+      <View onLayout={({ nativeEvent: { layout } }) => setTall(layout.height)} style={rest ? null : styles.folded}>{children}</View>
+    </Animated.View>
+  );
+}
+
+const styles = StyleSheet.create({ rail: { position: 'absolute' }, folded: { position: 'absolute', left: 0, right: 0 } });

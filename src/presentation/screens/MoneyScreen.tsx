@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { belongsTo, type Source } from '../../domain/money/ledger';
@@ -7,8 +7,8 @@ import { monthOf, newestFirst, urgentFirst } from '../../domain/money/overview';
 import { hasFund } from '../../domain/money/split';
 import { monthTale } from '../../domain/money/tale';
 import { sameMonth, shiftMonth } from '../../domain/calendar/dates';
-import { BirdIcon } from '../art/Bird';
 import { GoalEgg } from '../art/GoalEgg';
+import { PurseBird, PursePair } from '../art/PurseBirds';
 import { Columns, Page } from '../components/layout';
 import { BillRow, MovementRow, PurseCard } from '../components/money';
 import { Slide } from '../components/motion';
@@ -22,7 +22,7 @@ import { color, plumes } from '../theme/theme';
 const FEW = 4;
 
 export function MoneyScreen() {
-  const router = useRouter(), desk = useSize() === 'desk', params = useLocalSearchParams<{ source?: string }>(), { nest, ledger, date, view } = useMoney(), { me, partner, plan } = nest, fund = hasFund(plan);
+  const router = useRouter(), focused = useIsFocused(), desk = useSize() === 'desk', params = useLocalSearchParams<{ source?: string }>(), { nest, ledger, date, view } = useMoney(), { me, partner, plan } = nest, fund = hasFund(plan);
   const asked: Source = params.source === 'own' || (params.source !== 'shared' && !fund) ? 'own' : 'shared', [source, setSource] = useState<Source>(asked), [seen, setSeen] = useState(params.source);
   if (seen !== params.source) { setSeen(params.source); setSource(asked); }
   const shared = source === 'shared', plume = plumes[me.bird.color], other = plumes[partner?.bird.color ?? 'gris'], purse = view.purses[source];
@@ -70,8 +70,8 @@ export function MoneyScreen() {
         </Card>
       ) : null}
       {shared
-        ? <PurseCard purse={purse} title="Nos queda en el fondo" overTitle="Nos pasamos del fondo" baseName="del mes" back={color.mint} halo="#c5f1e2" art={<View style={{ flexDirection: 'row', marginRight: 16 }}><BirdIcon plume={plume} size={60} /><View style={{ marginLeft: -10 }}><BirdIcon plume={other} size={60} flip /></View></View>} />
-        : <PurseCard purse={purse} title="Me queda para gastar" overTitle="Me pasé de lo mío" baseName={fund ? 'que me tocaron' : 'de mi ingreso'} back={color.yellow} halo="#fff3c4" art={<BirdIcon plume={plume} size={112} flip />} />}
+        ? <PurseCard purse={purse} title="Nos queda en el fondo" overTitle="Nos pasamos del fondo" baseName="del mes" back={color.mint} halo="#c5f1e2" art={<PursePair mine={plume} theirs={other} alive={focused} />} />
+        : <PurseCard purse={purse} title="Me queda para gastar" overTitle="Me pasé de lo mío" baseName={fund ? 'que me tocaron' : 'de mi ingreso'} back={color.yellow} halo="#fff3c4" art={<PurseBird plume={plume} alive={focused} />} />}
       {shared && (plan.savingAmount || view.saving) ? (
         <Pressable accessibilityRole="button" accessibilityHint="Abre las metas" onPress={() => router.navigate('/goals')} style={styles.saving}>
           <GoalEgg accessory="nada" color="#ffd63d" percent={55} width={38} />

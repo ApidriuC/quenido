@@ -1,21 +1,22 @@
-import { useRouter } from 'expo-router';
+import { useIsFocused, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { cleanPhone, formatPhone } from '../../domain/account/credentials';
 import { checkProfile, payEach, twicePaid } from '../../domain/nest/nest';
 import { formatMoney, parseMoney } from '../../domain/money/money';
-import { Bird, BirdIcon } from '../art/Bird';
+import { LiveBird, NestBird } from '../art/Lively';
 import { Scene } from '../art/Scene';
 import { BirthField, DayField } from '../components/calendar';
 import { ColorPicker, Field } from '../components/fields';
 import { FormScreen } from '../components/layout';
+import { Pop } from '../components/motion';
 import { Button, ErrorText, Label, Segment, Title, Text } from '../components/ui';
 import { useNest, useSession } from '../session/SessionProvider';
 import { useAction } from '../session/useAction';
 import { color, plumes } from '../theme/theme';
 
 export function EditProfileScreen() {
-  const router = useRouter(), { services, userId, date, refresh } = useSession(), { me, profile } = useNest();
+  const router = useRouter(), focused = useIsFocused(), { services, userId, date, refresh } = useSession(), { me, profile } = useNest();
   const [form, setForm] = useState({ fullName: profile.fullName, birdName: me.bird.name, birdColor: me.bird.color, phone: profile.phone ?? '', birthDate: profile.birthDate ?? '', income: me.income, paydays: profile.paydays });
   const action = useAction(() => checkProfile(form, date)), { busy, error, run } = action;
   const change = (part: Partial<typeof form>) => setForm((old) => ({ ...old, ...part }));
@@ -24,9 +25,9 @@ export function EditProfileScreen() {
   const submit = () => run(async () => { const saved = await services.nest.saveProfile(userId, form); return saved.ok ? refresh() : saved; }, () => router.back());
   return (
     <FormScreen form={action} onBack={() => router.back()} gap={12} aside={
-      <Scene height={420} nestY={290} scale={1.1} sun={[320, 70]} label={`${me.bird.name} en su nido`}><Bird x={195} y={236} plume={plumes[form.birdColor]} /></Scene>
+      <Scene height={420} nestY={290} scale={1.1} sun={[320, 70]} label={`${me.bird.name} en su nido`}><NestBird x={195} y={236} plume={plumes[form.birdColor]} alive={focused} /></Scene>
     }>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><Title>Mis datos</Title><BirdIcon plume={plumes[form.birdColor]} size={88} /></View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><Title>Mis datos</Title><Pop at={form.birdColor}><LiveBird plume={plumes[form.birdColor]} size={88} alive={focused} /></Pop></View>
       <ColorPicker value={form.birdColor} onPick={(birdColor) => change({ birdColor })} />
       <Field label="Nombre de mi pajarito" name="birdName" value={form.birdName} onChangeText={(birdName) => change({ birdName })} maxLength={24} autoComplete="off" />
       <Field label="Nombre" name="fullName" value={form.fullName} onChangeText={(fullName) => change({ fullName })} maxLength={60} autoComplete="name" />

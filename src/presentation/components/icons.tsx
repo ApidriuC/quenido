@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { iconOf, iconsFor, type IconSet } from '../art/icons';
+import { iconOf, iconsFor, type Icon, type IconSet } from '../art/icons';
 import { color } from '../theme/theme';
+import { Unfold } from './motion';
 import { Glyph, Label, TextButton } from './ui';
 
 export const Badge = ({ d, tone, size }: { d: string; tone: string; size: number }) => (
@@ -15,18 +16,21 @@ export function Chip({ icon, size = 42 }: { icon: string; size?: number }) {
 const FEW = 14;
 export function IconPicker({ set, value, onPick }: { set: IconSet; value: string; onPick: (icon: string) => void }) {
   const all = iconsFor(set), [open, setOpen] = useState(() => all.findIndex((icon) => icon.id === value) >= FEW);
+  const grid = (icons: Icon[]) => (
+    <View style={styles.icons}>
+      {icons.map(({ id, label, tone, d }) => (
+        <View key={id} style={styles.cell}>
+          <Pressable accessibilityRole="button" accessibilityLabel={label} aria-pressed={value === id} onPress={() => onPick(id)} style={[styles.icon, value === id && { backgroundColor: color.blue }]}>
+            <Glyph d={d} size={24} stroke={value === id ? color.white : tone} />
+          </Pressable>
+        </View>
+      ))}
+    </View>
+  );
   return (
     <View>
       <Label>Ícono</Label>
-      <View style={styles.icons}>
-        {(open ? all : all.slice(0, FEW)).map(({ id, label, tone, d }) => (
-          <View key={id} style={styles.cell}>
-            <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: value === id }} onPress={() => onPick(id)} style={[styles.icon, value === id && { backgroundColor: color.blue }]}>
-              <Glyph d={d} size={24} stroke={value === id ? color.white : tone} />
-            </Pressable>
-          </View>
-        ))}
-      </View>
+      <View style={{ gap: 6 }}>{grid(all.slice(0, FEW))}<Unfold open={open} gap={6}>{grid(all.slice(FEW))}</Unfold></View>
       <TextButton label={open ? 'Ver menos' : 'Ver más íconos'} onPress={() => setOpen(!open)} />
     </View>
   );

@@ -13,6 +13,7 @@ import { useSession } from '../session/SessionProvider';
 import { useAction } from '../session/useAction';
 import { useSaving } from '../session/useSaving';
 import { color } from '../theme/theme';
+import { Unfold } from './motion';
 import { Button, ErrorText, Text } from './ui';
 
 const TURNS = [-2, 1.5, 1, -1.5, 2], PINS = [color.heart, color.blue, '#0b8f6d', '#e2451f', '#7a3fe0'];
@@ -38,7 +39,7 @@ export function NotePaper({ note, nest, now }: { note: Note; nest: Nest; now: Is
           <Svg width={24} height={24} viewBox="0 0 24 24"><Path d={HEART} fill={kept ? color.heart : 'none'} stroke={color.ink} strokeWidth={2} strokeLinejoin="round" /></Svg>
         </Pressable>
       </View>
-      {sure ? <View style={{ gap: 6, paddingBottom: 8 }}><Text size={14}>Es de otro día: si la quitas de favoritas, se borra.</Text><Button label="Sí, quitarla" look="danger" height={44} onPress={toggle} /></View> : null}
+      <Unfold open={sure}><View style={{ gap: 6, paddingBottom: 8 }}><Text size={14}>Es de otro día: si la quitas de favoritas, se borra.</Text><Button label="Sí, quitarla" look="danger" height={44} onPress={toggle} /></View></Unfold>
       <ErrorText>{error}</ErrorText>
     </View>
   );

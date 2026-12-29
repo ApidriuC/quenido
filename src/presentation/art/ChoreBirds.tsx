@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Animated, StyleSheet, View, type ViewStyle } from 'react-native';
 import { Circle, Ellipse, G, Path, Rect, Svg } from 'react-native-svg';
-import { useLoop, useStill } from '../components/motion';
+import { useBlinks, useLoop, useStill } from '../components/motion';
 import type { Plume } from '../theme/theme';
 import { Bird } from './Bird';
 
@@ -26,17 +26,17 @@ const Mop = () => (
 );
 const Shine = ({ x, y, size }: { x: number; y: number; size: number }) => <Path transform={`translate(${x} ${y}) scale(${size})`} d="M0 -13C1.5 -3 3 -1.5 13 0C3 1.5 1.5 3 0 13C-1.5 3 -3 1.5 -13 0C-3 -1.5 -1.5 -3 0 -13Z" fill="#fff" />;
 
-type Props = { mine: Plume; theirs: Plume | null; busy: boolean; theirsBusy: boolean; width: number };
-export function ChoreBirds({ mine, theirs, busy, theirsBusy, width }: Props) {
-  const still = useStill(), mops = !!theirs && theirsBusy, sweep = useLoop(2400, still || !(busy || mops)), shine = useLoop(2600, still || busy), height = Math.round((width * TALL) / WIDE);
+type Props = { mine: Plume; theirs: Plume | null; busy: boolean; theirsBusy: boolean; width: number; alive?: boolean };
+export function ChoreBirds({ mine, theirs, busy, theirsBusy, width, alive = true }: Props) {
+  const still = useStill() || !alive, who = useBlinks(alive, 2), mops = !!theirs && theirsBusy, sweep = useLoop(2400, still || !(busy || mops)), shine = useLoop(2600, still || busy), height = Math.round((width * TALL) / WIDE);
   const layer = (key: string, art: ReactNode, style?: Animated.WithAnimatedValue<ViewStyle>) => <Animated.View key={key} style={[StyleSheet.absoluteFill, style]}><Svg width={width} height={height} viewBox={`0 0 ${WIDE} ${TALL}`}>{art}</Svg></Animated.View>;
   const tool = (key: string, x: number, art: ReactNode, moves: boolean, degrees: number) => layer(key, art, { transformOrigin: `${((x / WIDE) * 100).toFixed(1)}% ${((GRIP / TALL) * 100).toFixed(1)}%`, transform: [{ rotate: moves ? sweep.interpolate({ inputRange: STEPS, outputRange: swing(degrees) }) : '0deg' }] });
   return (
     <View aria-hidden style={{ width, height }}>
       {layer('birds', (
         <>
-          <Ellipse cx={61} cy={119} rx={42} ry={5} fill="#451031" opacity={0.1} /><G transform="translate(61 78) scale(0.74)"><Bird plume={mine} asleep={!busy} /></G>
-          {theirs ? <><Ellipse cx={206} cy={119} rx={34} ry={4.5} fill="#451031" opacity={0.1} /><G transform="translate(206 85) scale(0.6)"><Bird plume={theirs} flip asleep={!theirsBusy} /></G></> : null}
+          <Ellipse cx={61} cy={119} rx={42} ry={5} fill="#451031" opacity={0.1} /><G transform="translate(61 78) scale(0.74)"><Bird plume={mine} asleep={!busy || who === 0} /></G>
+          {theirs ? <><Ellipse cx={206} cy={119} rx={34} ry={4.5} fill="#451031" opacity={0.1} /><G transform="translate(206 85) scale(0.6)"><Bird plume={theirs} flip asleep={!theirsBusy || who === 1} /></G></> : null}
           {mops ? <Ellipse cx={MOP} cy={117} rx={30} ry={5} fill="#8fd6f7" /> : null}
         </>
       ))}
