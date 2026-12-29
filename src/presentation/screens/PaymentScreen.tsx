@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
+import type { SoundName } from '../../application/ports';
 import { sameMonth } from '../../domain/calendar/dates';
 import { checkMovement } from '../../domain/money/forms';
 import { toDraft, type Movement, type MovementDraft } from '../../domain/money/ledger';
@@ -41,8 +42,8 @@ export function PaymentScreen() {
 function PaymentForm({ old, start }: { old: Movement | null; start: MovementDraft }) {
   const router = useRouter(), { money, nest, ledger, date, view, saveAndLook } = useMoney(), cheer = useCheer(), [id] = useState(() => old?.id ?? money.newId()), [draft, setDraft] = useState(start);
   const change = (part: Partial<MovementDraft>) => setDraft((now) => ({ ...now, ...part })), form = useAction(() => checkMovement(draft, date));
-  const finish = (text: string) => () => { cheer(text); router.back(); };
-  const save = () => form.run(() => saveAndLook(() => money.saveMovement(id, draft, !old)), finish(old ? '¡Cambio guardado!' : `¡${draft.name} al día!`));
+  const finish = (text: string, sound?: SoundName) => () => { cheer(text, sound); router.back(); };
+  const save = () => form.run(() => saveAndLook(() => money.saveMovement(id, draft, !old)), finish(old ? '¡Cambio guardado!' : `¡${draft.name} al día!`, old ? 'coin' : 'party'));
   const drop = () => form.run(() => saveAndLook(() => money.removeMovement(id)), finish(`${draft.name} vuelve a pendientes`));
   const after = draft.amount && sameMonth(draft.movedOn, date) ? leftAfter(nest, ledger, date, draft, id)[draft.source] : null;
   return (

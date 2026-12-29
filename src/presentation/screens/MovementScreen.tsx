@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
+import type { SoundName } from '../../application/ports';
 import { sameMonth } from '../../domain/calendar/dates';
 import { checkMovement } from '../../domain/money/forms';
 import { toDraft, type Movement, type MovementDraft } from '../../domain/money/ledger';
@@ -32,8 +33,8 @@ function MovementForm({ old, flow, source }: { old: Movement | null; flow: 'in' 
   const [draft, setDraft] = useState<MovementDraft>(() => (old ? toDraft(old) : { name: '', icon: flow === 'in' ? FIRST_ICON.in : FIRST_ICON.out[source], amount: 0, flow, source, movedOn: date, billId: null, dueOn: null, goalId: null }));
   const change = (part: Partial<MovementDraft>) => setDraft((now) => ({ ...now, ...part }));
   const ready = { ...draft, name: draft.name.trim() ? draft.name : iconOf(draft.icon).label }, form = useAction(() => checkMovement(ready, date)), gain = draft.flow === 'in';
-  const finish = (text: string) => () => { cheer(text); router.back(); };
-  const save = () => form.run(() => saveAndLook(() => money.saveMovement(id, ready, !old)), finish(old ? '¡Cambio guardado!' : `${gain ? '¡Ingreso' : '¡Gasto'} de ${formatMoney(draft.amount)} anotado!`));
+  const finish = (text: string, sound?: SoundName) => () => { cheer(text, sound); router.back(); };
+  const save = () => form.run(() => saveAndLook(() => money.saveMovement(id, ready, !old)), finish(old ? '¡Cambio guardado!' : `${gain ? '¡Ingreso' : '¡Gasto'} de ${formatMoney(draft.amount)} anotado!`, 'coin'));
   const drop = () => form.run(() => saveAndLook(() => money.removeMovement(id)), finish('Listo, lo quitamos'));
   const after = draft.amount && sameMonth(draft.movedOn, date) ? leftAfter(nest, ledger, date, draft, id)[draft.source] : null;
   return (

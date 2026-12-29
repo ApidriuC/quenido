@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Linking, Platform, StyleSheet, Switch, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Linking, Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { daysBetween, shortDate } from '../../domain/calendar/dates';
 import type { Result } from '../../domain/shared/result';
 import { awayText, hourText } from '../copy/calendar';
@@ -8,10 +8,11 @@ import { GROUPS } from '../copy/reminders';
 import { useCheer } from '../session/CheerProvider';
 import { useReminders } from '../session/ReminderProvider';
 import { useSession } from '../session/SessionProvider';
-import { color, plumes } from '../theme/theme';
+import { color } from '../theme/theme';
+import { SwitchRow } from './SwitchRow';
 import { Button, Card, ErrorText, Text } from './ui';
 
-const WEB = Platform.OS === 'web', OFF = plumes.gris.main, THUMB = WEB ? { activeThumbColor: color.white } : {}, MOUSE = WEB && matchMedia('(hover: hover) and (pointer: fine)').matches;
+const WEB = Platform.OS === 'web', MOUSE = WEB && matchMedia('(hover: hover) and (pointer: fine)').matches;
 // Las noticas, los oficios y la racha los avisa el servidor, y a la app instalada solo le llega lo que ella misma programa.
 const CHOICES = GROUPS.filter(({ id }) => WEB || !['notes', 'chores', 'streak'].includes(id)), PROMISE = `Te avisamos antes de cada pago, cita y fecha especial${WEB ? ', cuando te toque un oficio, cuando te dejen una notica y si la racha se va a apagar' : ''}.`;
 
@@ -52,12 +53,7 @@ export function ReminderCard() {
       <Text weight="bold" size={20} accessibilityRole="header">Recordatorios</Text>
       {permission === 'granted' ? (
         <>
-          {CHOICES.map(({ id, label, note }) => (
-            <View key={id} style={styles.row}>
-              <View style={{ flex: 1 }}><Text weight="medium">{label}</Text><Text size={14} tone={color.soft}>{note}</Text></View>
-              <Switch accessibilityLabel={`Avisos de ${label.toLowerCase()}`} value={settings[id]} onValueChange={(on) => change({ [id]: on })} trackColor={{ true: color.blue, false: OFF }} ios_backgroundColor={OFF} thumbColor={color.white} {...THUMB} />
-            </View>
-          ))}
+          <View style={styles.choices}>{CHOICES.map(({ id, label, note }) => <SwitchRow key={id} label={label} note={note} spoken={`Avisos de ${label.toLowerCase()}`} on={settings[id]} onChange={(on) => change({ [id]: on })} />)}</View>
           <View style={styles.next}>
             <Text size={14} tone={color.soft}>{next ? `Próximo aviso: ${(away < 7 ? awayText(away) : shortDate(next.date)).toLowerCase()}, ${hourText(next.time)}` : 'Próximo aviso'}</Text>
             <Text weight="medium" size={15}>{next ? `«${next.title}»` : 'Por ahora no hay nada por avisar.'}</Text>
@@ -78,7 +74,7 @@ export function ReminderCard() {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 56, marginTop: 10 },
+  choices: { gap: 10, marginTop: 10 },
   next: { marginTop: 14, padding: 12, borderRadius: 18, backgroundColor: color.blush },
   ask: { gap: 12, marginTop: 6 },
   wide: { flex: 3 },

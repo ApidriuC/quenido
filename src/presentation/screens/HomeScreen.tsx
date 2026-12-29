@@ -9,6 +9,7 @@ import { BirdIcon } from '../art/Bird';
 import { Couple, useKiss } from '../art/Couple';
 import { BackDecor, FarDecor, FrontDecor } from '../art/decor';
 import { EGG_YELLOW, PeekingEgg } from '../art/Egg';
+import { KISS_NEARS } from '../art/kiss';
 import { NestBird } from '../art/Lively';
 import { PlanNest } from '../art/PlanNest';
 import { Scene } from '../art/Scene';
@@ -24,7 +25,7 @@ import { Button, Card, Text } from '../components/ui';
 import { useSize } from '../components/useSize';
 import { awayText, comingDate, itemLook } from '../copy/calendar';
 import { useDates } from '../session/useDates';
-import { useHome } from '../session/SessionProvider';
+import { useHome, useSession } from '../session/SessionProvider';
 import { useStreak } from '../session/StreakProvider';
 import { useMoney } from '../session/useMoney';
 import { useWelcomePartner } from '../session/useWelcomePartner';
@@ -56,7 +57,8 @@ export function HomeScreen() {
     </View>
   );
   const bubble = <Pressable accessibilityRole="button" accessibilityHint="Abre las noticas" onPress={() => router.navigate('/notes')} style={[styles.bubble, size === 'phone' ? { position: 'absolute', left: 22, top: header + 74, width: 232 } : styles.near]}><Text size={15} numberOfLines={size === 'phone' ? 2 : 4} maxFontSizeMultiplier={1.15}>{message ?? 'Hoy no hay noticas nuevas'}</Text></Pressable>;
-  const touch = (place: ViewStyle) => (partner ? <Pressable accessibilityRole="button" accessibilityLabel="Que se den un besito" onPress={kiss} style={[styles.touch, place]} /> : null);
+  const { services: { sounds } } = useSession(), peck = () => { if (kiss()) sounds.play('kiss', KISS_NEARS); };
+  const touch = (place: ViewStyle) => (partner ? <Pressable accessibilityRole="button" accessibilityLabel="Que se den un besito" onPress={peck} style={[styles.touch, place]} /> : null);
   const art = size === 'phone' ? (
     <View><Scene height={nestY + 84} nestY={nestY} scale={1} sun={[254, header + 34]} label={label} {...extras}>{inside}</Scene>{touch({ left: '17%', right: '17%', top: `${((nestY - 100) / (nestY + 84)) * 100}%` })}{heading}{bubble}<StreakPill style={styles.pill} /></View>
   ) : (

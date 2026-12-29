@@ -39,8 +39,8 @@ function ThingRow({ thing, onFlip }: { thing: Thing; onFlip: () => void }) {
 }
 
 function ShoppingList() {
-  const { things, error, add, flip } = useMarket(), [want, setWant] = useState(''), form = useAction(() => checkWant(want, things)), usual = usualThings(things).slice(0, useWindowDimensions().width < NARROW ? 3 : 4);
-  const send = () => void form.run(() => add(want), () => setWant(''));
+  const { services: { sounds } } = useSession(), { things, error, add, flip } = useMarket(), [want, setWant] = useState(''), form = useAction(() => checkWant(want, things)), usual = usualThings(things).slice(0, useWindowDimensions().width < NARROW ? 3 : 4);
+  const send = () => void form.run(() => add(want), () => setWant('')), check = (thing: Thing) => { if (!thing.got) sounds.play('tick'); flip(thing); };
   return (
     <FormFields form={form}>
       <Field label="¿Qué falta en la casa?" name="want" placeholder="Ej.: leche, 2" autoComplete="off" maxLength={MAX_THING} value={want} onChangeText={setWant} onSubmitEditing={send} submitBehavior="submit" returnKeyType="done" style={{ marginRight: 56 }}
@@ -56,7 +56,7 @@ function ShoppingList() {
       {byAisle(things).map((group) => (
         <Card key={group.aisle} style={styles.aisle}>
           <Text weight="semibold" size={15} tone={color.soft} accessibilityRole="header">{aisleName(group.aisle)}</Text>
-          {group.things.map((thing) => <ThingRow key={thing.id} thing={thing} onFlip={() => flip(thing)} />)}
+          {group.things.map((thing) => <ThingRow key={thing.id} thing={thing} onFlip={() => check(thing)} />)}
         </Card>
       ))}
     </FormFields>

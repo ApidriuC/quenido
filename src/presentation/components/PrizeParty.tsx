@@ -5,6 +5,7 @@ import { CHEER_LASTS } from '../art/confetti';
 import { DecorPicture } from '../art/decor';
 import { prizeWords } from '../copy/streak';
 import { useCheerEnd } from '../session/CheerProvider';
+import { useSession } from '../session/SessionProvider';
 import { useStreak } from '../session/StreakProvider';
 import { color } from '../theme/theme';
 import { Confetti } from './Confetti';
@@ -26,15 +27,16 @@ function useMoment(waiting: boolean, cheerEnd: number) {
 }
 
 export function PrizeParty() {
-  const router = useRouter(), focused = useIsFocused(), { fresh, decor, celebrate } = useStreak(), still = useStill(), open = useMoment(focused && fresh.length > 0, useCheerEnd());
+  const { services: { sounds } } = useSession(), router = useRouter(), focused = useIsFocused(), { fresh, decor, celebrate } = useStreak(), still = useStill(), open = useMoment(focused && fresh.length > 0, useCheerEnd());
   const [prizes, setPrizes] = useState(fresh), [time] = useState(() => new Animated.Value(0)), { up, there } = useCurtain(open);
   if (open && prizes !== fresh) setPrizes(fresh);
   useLeave(open, celebrate);
   useEffect(() => {
     if (!open) return;
+    sounds.play('party');
     time.setValue(0);
     Animated.timing(time, { toValue: 1, duration: CHEER_LASTS, easing: Easing.linear, useNativeDriver: NATIVE }).start();
-  }, [open, time]);
+  }, [open, time, sounds]);
   if (!there) return null;
   const { title, note } = prizeWords(prizes, decor), alone = prizes.length === 1;
   return (

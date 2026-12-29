@@ -1,6 +1,6 @@
 import { beat, ease, part } from './tempo';
 
-export const KISS_LASTS = 1800, KISS_REST = 2500;
+export const KISS_LASTS = 1800, KISS_REST = 2500, KISS_NEARS = 0.47;
 
 // De 0 a 1: se echan para atrás, se dan el piquito, el corazón late dos veces y todo vuelve a su puesto.
 export function kissPose(at: number) {

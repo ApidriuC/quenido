@@ -10,6 +10,7 @@ import { createNestService } from '../application/nest/nestService';
 import { createNoteService } from '../application/notes/noteService';
 import type { AlertGateway, AuthGateway, CalendarGateway, ChoreGateway, GoalGateway, MarketGateway, MoneyGateway, NestGateway, NoteGateway, StreakGateway } from '../application/ports';
 import { createReminderService } from '../application/reminders/reminderService';
+import { createSoundService } from '../application/sounds/soundService';
 import { createStreakService } from '../application/streak/streakService';
 import type { Practice, Services } from '../application/services';
 import { createPhoneAlerts } from '../infrastructure/alerts/phoneAlerts';
@@ -17,6 +18,7 @@ import { readOwner, readServerConfig, readSiteKey } from '../infrastructure/conf
 import { connection } from '../infrastructure/connection/connection';
 import { createHumanCheck } from '../infrastructure/human/humanCheck';
 import { randomIds } from '../infrastructure/ids/randomIds';
+import { speaker } from '../infrastructure/sound/speaker';
 import { createChunkedStore } from '../infrastructure/storage/chunkedStore';
 import { deviceVault } from '../infrastructure/storage/deviceVault';
 import { createAuthGateway } from '../infrastructure/supabase/authGateway';
@@ -58,6 +60,6 @@ export function createServices(): Services {
   };
   return {
     account: createAccountService({ auth, guard, clock }), nest, ...shared, home: createHomeService({ nest, ...shared, store: deviceVault, version: versions.current(), connection, clock }),
-    reminders: createReminderService({ alerts, store: deviceVault, clock }), versions, connection, owner: readOwner(), practice,
+    reminders: createReminderService({ alerts, store: deviceVault, clock }), sounds: createSoundService({ speaker, store: deviceVault }), versions, connection, owner: readOwner(), practice,
   };
 }

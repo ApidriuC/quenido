@@ -35,7 +35,7 @@ function Paper({ draft: { body, paper }, name, day, onWrite }: { draft: NoteDraf
 export function NoteScreen() {
   const router = useRouter(), { services: { notes }, date } = useSession(), { me } = useNest(), saveAndLook = useSaving(), cheer = useCheer(), [id] = useState(notes.newId);
   const [draft, setDraft] = useState<NoteDraft>({ body: '', paper: '#ffe34d' }), form = useAction(() => checkNote(draft));
-  const save = () => form.run(() => saveAndLook(() => notes.leave(id, draft)), () => { cheer('¡Notica pegada!'); router.back(); });
+  const save = () => form.run(() => saveAndLook(() => notes.leave(id, draft)), () => { cheer('¡Notica pegada!', 'note'); router.back(); });
   return (
     <Sheet full title="Nueva notica" form={form} save="Pegar en la nevera" onSave={() => void save()}>
       <Fridge about="Se despega sola al terminar el día, menos si es favorita." wide={false}>

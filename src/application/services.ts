@@ -11,7 +11,8 @@ import type { NestService } from './nest/nestService';
 import type { NoteService } from './notes/noteService';
 import type { ConnectionGateway, VersionGateway } from './ports';
 import type { ReminderService } from './reminders/reminderService';
+import type { SoundService } from './sounds/soundService';
 import type { StreakService } from './streak/streakService';
 
 export type Practice = { code: string; invite: string; example: () => Promise<Result> };
-export type Services = { account: AccountService; home: HomeService; nest: NestService; money: MoneyService; calendar: CalendarService; goals: GoalService; notes: NoteService; market: MarketService; chores: ChoreService; streak: StreakService; reminders: ReminderService; versions: VersionGateway; connection: ConnectionGateway; owner: Owner; practice: Practice | null };
+export type Services = { account: AccountService; home: HomeService; nest: NestService; money: MoneyService; calendar: CalendarService; goals: GoalService; notes: NoteService; market: MarketService; chores: ChoreService; streak: StreakService; reminders: ReminderService; sounds: SoundService; versions: VersionGateway; connection: ConnectionGateway; owner: Owner; practice: Practice | null };

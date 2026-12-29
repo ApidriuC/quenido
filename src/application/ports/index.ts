@@ -133,3 +133,11 @@ export interface VersionGateway {
 
 export interface Clock { now(): Date }
 export interface IdMaker { next(): string }
+
+export type SoundName = 'coin' | 'egg' | 'party' | 'hatch' | 'streak' | 'kiss' | 'note' | 'chore' | 'tick' | 'oops';
+
+export interface Speaker {
+  can: boolean;
+  listen(on: boolean): void;
+  play(name: SoundName, after?: number): void | Promise<void>;
+}

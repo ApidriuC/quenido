@@ -13,6 +13,7 @@ import { InviteCard } from '../components/InviteCard';
 import { Columns } from '../components/layout';
 import { Unfold } from '../components/motion';
 import { ReminderCard } from '../components/ReminderCards';
+import { SoundCard } from '../components/SoundCard';
 import { FormScroll } from '../components/form';
 import { BACK, Button, Card, RoundButton, Text, TextButton } from '../components/ui';
 import { useSize } from '../components/useSize';
@@ -63,6 +64,7 @@ export function ProfileScreen() {
         <Card><Text weight="bold" size={20} accessibilityRole="header">Invita a tu pareja al nido</Text><Text size={15} style={{ marginTop: 4, marginBottom: 10 }}>Comparte tu código o escribe el suyo.</Text><InviteCard back={color.blush} /></Card>
       )}
       <ReminderCard />
+      <SoundCard />
       <Button label="Cerrar sesión" look="white" height={48} onPress={() => void services.account.signOut()} />
       <TextButton label="Privacidad" onPress={() => router.push('/privacy')} />
       <DeleteAccount />

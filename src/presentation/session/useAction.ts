@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { fail, type ErrorCode, type FieldName, type Issues, type Result } from '../../domain/shared/result';
 import { errorText, fieldText } from '../copy/errors';
+import { useSession } from './SessionProvider';
 
 export type FieldTexts = Partial<Record<FieldName, string>>;
 export type Action = {
@@ -14,7 +15,7 @@ const ANSWERS: Partial<Record<ErrorCode, FieldName>> = {
 const NONE = { fields: {} as FieldTexts, checked: false, text: '' };
 
 export function useAction(check?: () => Issues): Action {
-  const running = useRef(false), [busy, setBusy] = useState(false), [failed, setFailed] = useState(NONE), [touched, setTouched] = useState<FieldName[]>([]), [tries, setTries] = useState(0);
+  const { services: { sounds } } = useSession(), running = useRef(false), [busy, setBusy] = useState(false), [failed, setFailed] = useState(NONE), [touched, setTouched] = useState<FieldName[]>([]), [tries, setTries] = useState(0);
 
   async function run<T>(work: () => Promise<Result<T>>, then?: (value: T) => void) {
     if (running.current) return;
@@ -26,6 +27,7 @@ export function useAction(check?: () => Issues): Action {
     if (result.ok) return then?.(result.value);
     const { code, fields, retryAt } = result, answer = retryAt ? undefined : ANSWERS[code];
     setTries((n) => n + 1);
+    sounds.play('oops');
     if (fields) setFailed({ fields: Object.fromEntries(Object.entries(fields).flatMap(([field, issue]) => (issue ? [[field, fieldText(issue)]] : []))), checked: true, text: '' });
     else if (code === 'bad_credentials') setFailed({ fields: { email: '', password: '' }, checked: false, text: errorText(result) });
     else setFailed(answer ? { fields: { [answer]: errorText(result) }, checked: false, text: '' } : { ...NONE, text: errorText(result) });

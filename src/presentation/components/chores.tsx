@@ -19,7 +19,7 @@ function useFinish() {
   const { jobs, mark } = useChores(), cheer = useCheer();
   return ({ chore, done, mine }: Job) => {
     mark(chore, !done);
-    if (!done) cheer(mine && myPending(jobs).length === 1 ? '¡Terminaste lo de hoy!' : `¡${chore.name}, listo!`);
+    if (!done) cheer(mine && myPending(jobs).length === 1 ? '¡Terminaste lo de hoy!' : `¡${chore.name}, listo!`, 'chore');
   };
 }
 

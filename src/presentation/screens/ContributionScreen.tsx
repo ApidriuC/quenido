@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import type { SoundName } from '../../application/ports';
 import { sameMonth } from '../../domain/calendar/dates';
 import { goalPercent, roomLeft, suggestedNow, type Accessory, type Goal } from '../../domain/goals/goals';
 import { checkMovement } from '../../domain/money/forms';
@@ -45,8 +46,8 @@ function ContributionForm({ old, goal }: { old: Movement | null; goal: Goal | nu
   const [draft, setDraft] = useState<MovementDraft>(() => (old ? toDraft(old) : { name: goal?.name ?? '', icon: ICONS[goal?.accessory ?? 'nada'], amount: quota, flow: 'out', source: hasFund(nest.plan) ? 'shared' : 'own', movedOn: date, billId: null, dueOn: null, goalId: goal?.id ?? null }));
   const change = (part: Partial<MovementDraft>) => setDraft((now) => ({ ...now, ...part })), most = empty ? room : undefined, form = useAction(() => checkMovement(draft, date, most));
   const before = leftAfter(nest, ledger, date, { ...draft, amount: 0 }, id), after = leftAfter(nest, ledger, date, draft, id), own = draft.source === 'own', [afterText, left] = whatIsLeft(own, before, after);
-  const finish = (text: string) => () => { cheer(text); router.back(); };
-  const save = () => form.run(() => saveAndLook(() => money.saveMovement(id, draft, !old, most)), finish(empty && draft.amount >= room ? `¡Nació ${empty.name}!` : old ? '¡Cambio guardado!' : `¡+${formatMoney(draft.amount)} para ${draft.name}!`));
+  const finish = (text: string, sound?: SoundName) => () => { cheer(text, sound); router.back(); };
+  const born = empty && draft.amount >= room ? empty.name : '', save = () => form.run(() => saveAndLook(() => money.saveMovement(id, draft, !old, most)), born ? finish(`¡Nació ${born}!`, 'hatch') : finish(old ? '¡Cambio guardado!' : `¡+${formatMoney(draft.amount)} para ${draft.name}!`, 'egg'));
   const drop = () => form.run(() => saveAndLook(() => money.removeMovement(id)), finish('Listo, la plata volvió'));
   const quick: [string, string][] = [...(quota && quota < room ? [[String(quota), `Lo del mes: ${formatMoney(quota)}`] as [string, string]] : []), ...(room ? [[String(room), `Todo lo que falta: ${formatMoney(room)}`] as [string, string]] : [])];
   return (

@@ -1,24 +1,29 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Animated, Easing, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { SoundName } from '../../application/ports';
 import { CHEER_LASTS } from '../art/confetti';
 import { Confetti, follow, SIGN } from '../components/Confetti';
 import { NATIVE, useStill } from '../components/motion';
 import { Overlay } from '../components/Overlay';
 import { Text } from '../components/ui';
 import { color } from '../theme/theme';
+import { useSession } from './SessionProvider';
 
 const HIDES = 180, FALLS = 380;
 
 type Party = { text: string; turn: number; at: number };
-const Context = createContext<{ party: Party; cheer: (text: string) => void }>({ party: { text: '', turn: 0, at: 0 }, cheer: () => undefined });
+const Context = createContext<{ party: Party; cheer: (text: string, sound?: SoundName) => void }>({ party: { text: '', turn: 0, at: 0 }, cheer: () => undefined });
 
 export const useCheer = () => useContext(Context).cheer;
 export const useCheerEnd = () => { const { text, at } = useContext(Context).party; return text ? at + CHEER_LASTS : 0; };
 
 export function CheerProvider({ children }: { children: ReactNode }) {
-  const [party, setParty] = useState<Party>({ text: '', turn: 0, at: 0 });
-  const cheer = useCallback((text: string) => setParty((old) => (text || old.text ? { text, turn: old.turn + 1, at: Date.now() } : old)), []);
+  const { services: { sounds } } = useSession(), [party, setParty] = useState<Party>({ text: '', turn: 0, at: 0 });
+  const cheer = useCallback((text: string, sound?: SoundName) => {
+    if (sound) sounds.play(sound);
+    setParty((old) => (text || old.text ? { text, turn: old.turn + 1, at: Date.now() } : old));
+  }, [sounds]);
   const value = useMemo(() => ({ party, cheer }), [party, cheer]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

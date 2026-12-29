@@ -24,16 +24,19 @@ export function StreakPill({ style }: { style?: StyleProp<ViewStyle> }) {
 
 // Recién avisada, la pareja suele entrar enseguida: se mira un par de veces más para que la racha suba de una vez.
 function useArrival() {
-  const { refresh } = useSession(), { partner } = useNest(), { streak: { theirs, nudged }, view: { days }, fresh } = useStreak(), cheer = useCheer(), focused = useIsFocused(), before = useRef(theirs), waiting = nudged && !theirs && focused;
+  const { refresh, services: { sounds } } = useSession(), { partner } = useNest(), { streak: { theirs, nudged, on }, view: { days }, fresh } = useStreak(), cheer = useCheer(), focused = useIsFocused(), before = useRef(theirs), heard = useRef(''), waiting = nudged && !theirs && focused;
   useEffect(() => {
     if (!waiting) return;
     const timers = LOOKS.map((after) => setTimeout(() => void refresh(), after));
     return () => timers.forEach(clearTimeout);
   }, [waiting, refresh]);
   useEffect(() => {
-    if (theirs && !before.current && partner && focused && !fresh.length) cheer(`¡${partner.bird.name} ya entró! Van ${daysText(days)}`);
+    if (theirs && partner && focused && !fresh.length) {
+      if (!before.current) cheer(`¡${partner.bird.name} ya entró! Van ${daysText(days)}`, 'streak'); else if (heard.current !== on) sounds.play('streak');
+      heard.current = on;
+    }
     before.current = theirs;
-  }, [theirs, partner, focused, fresh, days, cheer]);
+  }, [theirs, partner, focused, fresh, days, cheer, sounds, on]);
 }
 
 export function StreakCard() {

@@ -30,7 +30,7 @@ function GoalCard({ goal, put, share, time, order, shut }: CardProps) {
         {goal.monthly && !born ? <Text size={13} weight="medium" style={{ textAlign: 'center', marginTop: 4 }}>{put >= goal.monthly ? '¡Cuota del mes lista!' : `Este mes: ${formatMoney(put)}\nde ${formatMoney(goal.monthly)}`}</Text> : null}
         <View style={{ flex: 1 }} />
         {born ? (
-          <Pressable accessibilityRole="button" accessibilityLabel={`Meta cumplida: ${goal.name}`} onPress={() => cheer(`¡${goal.name} cumplida!`)} style={styles.done}><Text weight="semibold" tone="#0c4a38">¡Lo lograron!</Text></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Meta cumplida: ${goal.name}`} onPress={() => cheer(`¡${goal.name} cumplida!`, 'hatch')} style={styles.done}><Text weight="semibold" tone="#0c4a38">¡Lo lograron!</Text></Pressable>
         ) : <Button label="Poner plata" spoken={`Poner plata en ${goal.name}`} height={44} onPress={() => router.push({ pathname: '/contribution', params: { goal: goal.id } })} style={styles.put} />}
       </Card>
     </View>

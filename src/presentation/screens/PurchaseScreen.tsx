@@ -22,7 +22,7 @@ export function PurchaseScreen() {
   const router = useRouter(), { market } = useSession().services, { things, settled } = useMarket(), { nest, ledger, date, view, saveAndLook } = useMoney(), cheer = useCheer(), [id] = useState(market.newId);
   const [purchase, setPurchase] = useState<Purchase>(() => ({ amount: 0, source: hasFund(nest.plan) ? 'shared' : 'own', movedOn: date })), draft = purchaseDraft(purchase), form = useAction(() => checkMovement(draft, date));
   const change = (part: Partial<Purchase>) => setPurchase((now) => ({ ...now, ...part })), bought = things.filter((thing) => thing.got), missing = missingThings(things).length;
-  const save = () => form.run(() => saveAndLook(async () => { await settled(); return market.buy(id, purchase, bought.map((thing) => thing.id)); }), () => { cheer(`¡Mercado de ${formatMoney(purchase.amount)} anotado!`); router.back(); });
+  const save = () => form.run(() => saveAndLook(async () => { await settled(); return market.buy(id, purchase, bought.map((thing) => thing.id)); }), () => { cheer(`¡Mercado de ${formatMoney(purchase.amount)} anotado!`, 'coin'); router.back(); });
   const after = purchase.amount && sameMonth(purchase.movedOn, date) ? leftAfter(nest, ledger, date, draft, id)[purchase.source] : null;
   return (
     <Sheet title="¿Cuánto costó?" form={form} save="Guardar compra" onSave={() => void save()}>

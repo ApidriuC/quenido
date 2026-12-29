@@ -18,9 +18,10 @@ export function useKiss(seen: boolean) {
   const [time] = useState(() => new Animated.Value(0)), [open] = useState(() => kissGate(Date.now)), greeted = useRef(false);
   useEffect(() => () => time.stopAnimation(), [time]);
   const kiss = useCallback(() => {
-    if (!open()) return;
+    if (!open()) return false;
     time.setValue(0);
     Animated.timing(time, { toValue: 1, duration: KISS_LASTS, easing: Easing.linear, useNativeDriver: false }).start();
+    return true;
   }, [time, open]);
   useEffect(() => {
     if (!seen || greeted.current) return;
