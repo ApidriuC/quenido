@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GOAL_COLORS } from '../src/domain/goals/goals';
-import { coinPose, eggPose, idlePose, letterPose, moodOf, pushPose, tossPose, type Pose } from '../src/presentation/art/idle';
+import { coinPose, eggPose, idlePose, letterPose, moodOf, notePose, pushPose, tossPose, type Pose } from '../src/presentation/art/idle';
 import { blend } from '../src/presentation/theme/blend';
 
 const STEPS = 200, frames = Array.from({ length: STEPS + 1 }, (_, i) => i / STEPS), REST: Pose = { lean: 0, hop: 0, squash: 1 };
@@ -44,4 +44,13 @@ describe('el color del huevito', () => {
   it('mezclar con nada deja el color igual y mezclar todo da el otro', () => {
     expect([blend('#0a10ff', '#ffffff', 0), blend('#0a10ff', '#451031', 1)]).toEqual(['#0a10ff', '#451031']);
   });
+});
+
+it('la notica se balancea a los dos lados, cada vez menos, y vuelve a su inclinación', () => {
+  const swings = frames.map((at) => notePose(at, -2).lean + 2), half = STEPS / 2;
+  expect(swings[0]).toBeCloseTo(0);
+  expect(swings[STEPS]).toBeCloseTo(0);
+  expect(Math.max(...swings)).toBeGreaterThan(2);
+  expect(Math.min(...swings)).toBeLessThan(-1);
+  expect(Math.max(...swings.slice(half).map(Math.abs))).toBeLessThan(Math.max(...swings.slice(0, half).map(Math.abs)) / 2);
 });

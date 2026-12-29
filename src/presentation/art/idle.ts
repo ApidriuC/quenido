@@ -45,3 +45,10 @@ export const pushPose = (at: number) => ({
 });
 
 export const letterPose = (at: number) => ({ turn: 9 * Math.sin(part(0.08, 0.5, at) * Math.PI * 4) * Math.sin(Math.PI * part(0.08, 0.5, at)), rise: part(0.5, 1, at), glow: ease(0.5, 0.58, at) * (1 - ease(0.8, 0.98, at)) });
+
+export const NOTE_LASTS = 1800, NOTE_REST = 3600;
+// Cuelga del corazoncito: se balancea cada vez menos y vuelve a su inclinación.
+export function notePose(at: number, rest: number): Pose {
+  const swing = part(0.02, 0.9, at);
+  return { lean: rest + Math.sin(swing * Math.PI * 5) * (1 - swing) ** 1.4 * 6, hop: 0, squash: 1 };
+}

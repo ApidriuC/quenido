@@ -15,6 +15,7 @@ import { PlanNest } from '../art/PlanNest';
 import { Scene } from '../art/Scene';
 import { Stage } from '../art/stage';
 import { NextJob } from '../components/chores';
+import { HomeNote } from '../components/HomeNote';
 import { Columns, Page } from '../components/layout';
 import { LoveTile, SavingTile } from '../components/LivingTile';
 import { NARROW, NextBill } from '../components/money';
@@ -27,6 +28,7 @@ import { awayText, comingDate, itemLook } from '../copy/calendar';
 import { useDates } from '../session/useDates';
 import { useHome, useSession } from '../session/SessionProvider';
 import { useStreak } from '../session/StreakProvider';
+import { useUnread } from '../session/UnreadProvider';
 import { useMoney } from '../session/useMoney';
 import { useWelcomePartner } from '../session/useWelcomePartner';
 import { color, depth, plumes } from '../theme/theme';
@@ -37,11 +39,11 @@ const Prompt = ({ title, action, onPress }: { title: string; action: string; onP
 
 export function HomeScreen() {
   const router = useRouter(), { nest, date, view } = useMoney(), { me, partner } = nest, { top } = useSafeAreaInsets(), { width } = useWindowDimensions(), size = useSize(), desk = size === 'desk', focused = useIsFocused(), { time, kiss } = useKiss(focused && partner !== null);
-  const { goals, notes, events, ledger } = useHome(), { coming } = useDates(), special = coming.find(({ kind }) => kind === 'special'), plan = coming.find(({ kind }) => kind === 'plan'), message = latestFrom(notes, partner?.userId, date)?.body, { shown } = useStreak(), still = useStill(), alive = focused && !still, crowned = shown.includes('coronas');
+  const { goals, notes, events, ledger } = useHome(), { coming } = useDates(), special = coming.find(({ kind }) => kind === 'special'), plan = coming.find(({ kind }) => kind === 'plan'), note = latestFrom(notes, partner?.userId, date), { count: fresh } = useUnread(), { shown } = useStreak(), still = useStill(), alive = focused && !still, crowned = shown.includes('coronas');
   useWelcomePartner();
   const plume = plumes[me.bird.color], next = view.pending[0], header = Math.max(top, 20), tight = width < NARROW, planLook = plan ? itemLook(plan.item, nest) : { icon: 'corazon', title: 'Sin planes todavía' };
-  // El dibujo se encoge con la pantalla y el globito no: el nido baja lo necesario para que no tape a los pajaritos.
-  const nestY = ((header + 136) * 390) / width + 110, tile = [styles.tile, tight && { paddingHorizontal: 12 }], big = tight ? 20 : 23, small = tight ? 13 : 15;
+  // El dibujo se encoge con la pantalla y el papelito no: el nido baja lo necesario para que no tape a los pajaritos.
+  const nestY = ((header + 172) * 390) / width + 110, tile = [styles.tile, tight && { paddingHorizontal: 12 }], big = tight ? 20 : 23, small = tight ? 13 : 15;
   const visit = (day?: IsoDate) => () => router.navigate({ pathname: '/dates', params: day ? { day, at: String(Date.now()) } : {} });
   const label = partner ? 'Los dos pajaritos en su nido' : 'Tu pajarito espera a su pareja', birds = partner ? <Couple alive={alive} mine={plume} theirs={plumes[partner.bird.color]} time={time} crowned={crowned} /> : <><NestBird x={136} y={236} plume={plume} alive={alive} crowned={crowned} /><PeekingEgg x={256} y={240} flip look={EGG_YELLOW} /></>;
   const inside = <><BackDecor shown={shown} alive={alive} />{birds}</>, extras = { far: <FarDecor shown={shown} />, front: <FrontDecor shown={shown} alive={alive} /> };
@@ -56,15 +58,15 @@ export function HomeScreen() {
       )}
     </View>
   );
-  const bubble = <Pressable accessibilityRole="button" accessibilityHint="Abre las noticas" onPress={() => router.navigate('/notes')} style={[styles.bubble, size === 'phone' ? { position: 'absolute', left: 22, top: header + 74, width: 232 } : styles.near]}><Text size={15} numberOfLines={size === 'phone' ? 2 : 4} maxFontSizeMultiplier={1.15}>{message ?? 'Hoy no hay noticas nuevas'}</Text></Pressable>;
+  const paper = <HomeNote note={note} from={partner?.bird} fresh={fresh} lines={size === 'phone' ? 2 : 4} alive={alive} onPress={() => router.navigate('/notes')} style={size === 'phone' ? [styles.hung, { top: header + 78 }, note && { width: 236 }] : note ? styles.near : null} />;
   const { services: { sounds } } = useSession(), peck = () => { if (kiss()) sounds.play('kiss', KISS_NEARS); };
   const touch = (place: ViewStyle) => (partner ? <Pressable accessibilityRole="button" accessibilityLabel="Que se den un besito" onPress={peck} style={[styles.touch, place]} /> : null);
   const art = size === 'phone' ? (
-    <View><Scene height={nestY + 84} nestY={nestY} scale={1} sun={[254, header + 34]} label={label} {...extras}>{inside}</Scene>{touch({ left: '17%', right: '17%', top: `${((nestY - 100) / (nestY + 84)) * 100}%` })}{heading}{bubble}<StreakPill style={styles.pill} /></View>
+    <View><Scene height={nestY + 84} nestY={nestY} scale={1} sun={[254, header + 34]} label={label} {...extras}>{inside}</Scene>{touch({ left: '17%', right: '17%', top: `${((nestY - 100) / (nestY + 84)) * 100}%` })}{heading}{paper}<StreakPill style={styles.pill} /></View>
   ) : (
     <View style={[styles.hero, desk && styles.framed]}>
       <Stage.Provider value={0}><Scene height={300} nestY={222} scale={0.95} sun={[desk ? 420 : 396, 72]} clear label={label} {...extras}>{inside}</Scene></Stage.Provider>
-      {touch({ left: '50%', width: 270, marginLeft: -135, top: 130 })}{heading}<View pointerEvents="box-none" style={styles.left}>{bubble}</View><StreakPill style={[styles.pill, desk && { right: 20, bottom: 20 }]} />
+      {touch({ left: '50%', width: 270, marginLeft: -135, top: 130 })}{heading}<View pointerEvents="box-none" style={styles.left}>{paper}</View><StreakPill style={[styles.pill, desk && { right: 20, bottom: 20 }]} />
     </View>
   );
   const money = (
@@ -107,10 +109,10 @@ const styles = StyleSheet.create({
   pressed: { transform: [{ translateY: 4 }], boxShadow: depth.sunk },
   photo: { width: 38, height: 38, borderRadius: 19, overflow: 'hidden' },
   bird: { position: 'absolute', left: -12, top: 0 },
-  bubble: { paddingVertical: 11, paddingHorizontal: 16, borderRadius: 22, borderBottomLeftRadius: 6, backgroundColor: color.white },
+  hung: { position: 'absolute', left: 22 },
   touch: { position: 'absolute', bottom: 0 },
   pill: { position: 'absolute', right: 10, bottom: 10 },
-  near: { maxWidth: 250, borderBottomLeftRadius: 22, borderBottomRightRadius: 6 },
+  near: { width: '100%', maxWidth: 230 },
   left: { position: 'absolute', left: 28, right: '50%', top: 116, marginRight: 158, alignItems: 'flex-end' },
   hero: { height: 330 },
   framed: { borderRadius: 32, overflow: 'hidden' },
