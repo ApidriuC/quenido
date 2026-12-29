@@ -50,10 +50,9 @@ export function MoneyScreen() {
   );
   return (
     <Page>
-      <View style={styles.between}>
+      <View style={[styles.between, styles.head]}>
         <Slide at={at} style={{ flex: 1 }}><Text weight="bold" size={34} accessibilityRole="header">{shared ? 'Nuestra plata' : 'Lo mío'}</Text></Slide>
         {shared ? <RoundButton label="Cómo repartimos" d={GEAR} onPress={() => router.push('/split')} /> : null}
-        <RoundButton label="Anotar un gasto" d={PLUS} back={color.blue} stroke={color.white} onPress={add('out')} />
       </View>
       <Segment options={[['shared', 'De los dos'], ['own', 'Lo mío']]} value={source} onPick={setSource} size={16} />
       <Slide at={at} style={{ gap: 12 }}>
@@ -91,6 +90,7 @@ export function MoneyScreen() {
 
 const styles = StyleSheet.create({
   between: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  head: { minHeight: 48 },
   half: { flex: 1, paddingHorizontal: 8 },
   saving: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingLeft: 14, paddingRight: 18, borderRadius: 28, backgroundColor: color.white },
   card: { padding: 14 },
