@@ -5,6 +5,7 @@ import { checkMovement } from '../../domain/money/forms';
 import { toDraft, type Movement, type MovementDraft } from '../../domain/money/ledger';
 import { formatMoney } from '../../domain/money/money';
 import { leftAfter } from '../../domain/money/overview';
+import { hasFund } from '../../domain/money/split';
 import { DateField } from '../components/calendar';
 import { Chip } from '../components/icons';
 import { Sheet } from '../components/layout';
@@ -22,7 +23,7 @@ const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1
 export function PaymentScreen() {
   const params = useLocalSearchParams<{ id?: string; bill?: string }>(), { nest, date, view } = useMoney();
   const bill = view.bills.find(({ id }) => id === params.bill), found = useMovement(params.id ?? bill?.payment?.id), [old] = useState(found);
-  const [draft] = useState<MovementDraft | null>(() => (old ? toDraft(old) : bill ? { name: bill.name, icon: bill.icon, amount: bill.amount, flow: 'out', source: bill.personal ? 'own' : 'shared', movedOn: date, billId: bill.id, dueOn: bill.dueOn, goalId: null } : null));
+  const [draft] = useState<MovementDraft | null>(() => (old ? toDraft(old) : bill ? { name: bill.name, icon: bill.icon, amount: bill.amount, flow: 'out', source: bill.personal || !hasFund(nest.plan) ? 'own' : 'shared', movedOn: date, billId: bill.id, dueOn: bill.dueOn, goalId: null } : null));
   if (!draft) return <Sheet title="Pago"><Text>Ese pago ya no está. Quizás tu pareja lo quitó.</Text></Sheet>;
   if (old?.source === 'own' && old.ownerId !== nest.me.userId) {
     return (

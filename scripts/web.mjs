@@ -2,6 +2,7 @@ import { execSync } from 'node:child_process';
 import { copyFileSync, cpSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { stampShell } from './shell.mjs';
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), OUT = path.join(APP, 'dist');
 process.loadEnvFile(path.join(APP, '.env.local'));
@@ -38,10 +39,13 @@ const headers = {
 };
 const block = (route, lines) => [route, ...lines.map((line) => `  ${line}`)].join('\n');
 const forever = ['! Cache-Control', 'Cache-Control: public, max-age=31536000, immutable'];
+// Recién publicada una versión, el sitio puede contestar con la portada en vez del código. Al revisar siempre, ese error no se queda guardado.
+const checked = ['! Cache-Control', 'Cache-Control: no-cache'];
 writeFileSync(path.join(OUT, '_headers'), `${[
-  block('/*', ['! Access-Control-Allow-Origin', ...Object.entries(headers).map(([name, value]) => `${name}: ${value}`)]), block('/_expo/static/*', forever), block('/assets/*', forever),
+  block('/*', ['! Access-Control-Allow-Origin', ...Object.entries(headers).map(([name, value]) => `${name}: ${value}`)]), block('/_expo/static/*', checked), block('/assets/*', forever),
 ].join('\n\n')}\n`);
 
+stampShell(OUT);
 const files = filesOf(OUT);
 const leaks = files.filter((file) => /\.(js|html|json|map)$/.test(file) && /sb_secret_\w{8}|service_role|xsmtpsib-\w{8}|0x4AAAA[\w-]{27,}|482719/.test(readFileSync(file, 'utf8')));
 const connected = files.some((file) => file.endsWith('.js') && readFileSync(file, 'utf8').includes(server));

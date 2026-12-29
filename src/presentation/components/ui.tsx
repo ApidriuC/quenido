@@ -46,6 +46,7 @@ export function RoundButton({ label, d, onPress, back = color.white, stroke = co
   return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={[styles.round, { width: size, height: size, borderRadius: size / 2, backgroundColor: back }]}><Glyph d={d} stroke={stroke} width={2.4} /></Pressable>;
 }
 
+export const TICK = 'M5 12.5l4.5 4.5L19 7.5';
 export const BACK = 'M15 5l-7 7 7 7', NEXT = 'M9 5l7 7-7 7', PLUS = 'M12 5v14M5 12h14', CLOSE = 'M6 6l12 12M18 6 6 18', PEN = 'M4 20l1-5L16 4l4 4L9 19zM14 6l4 4';
 export const GEAR = 'M4 7h9M17 7h3M4 17h3M11 17h9M15 9.5a2.5 2.5 0 1 0 0 -5 2.5 2.5 0 0 0 0 5zM9 19.5a2.5 2.5 0 1 0 0 -5 2.5 2.5 0 0 0 0 5z';
 

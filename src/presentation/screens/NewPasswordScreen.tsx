@@ -24,7 +24,7 @@ export function NewPasswordScreen() {
     }>
       <Title note={`Para ${email}`}>Crea una contraseña nueva</Title>
       <PasswordField label="Contraseña nueva" isNew shown={shown} onToggle={() => setShown(!shown)} value={password} onChangeText={setPassword} onSubmitEditing={submit} />
-      <Text size={15} style={{ marginHorizontal: 4, marginTop: -6 }}>Mínimo {MIN_PASSWORD} caracteres, con letras y números. Se cerrará la sesión en todos tus celulares.</Text>
+      <Text size={15} style={{ marginHorizontal: 4, marginTop: -6 }}>Mínimo {MIN_PASSWORD} caracteres, con letras y números. Se cerrará la sesión en todos tus dispositivos.</Text>
       <ErrorText>{error}</ErrorText>
       <Button label="Guardar contraseña" busy={busy} onPress={submit} />
       <TextButton label="Cancelar" onPress={() => void services.account.signOut()} />

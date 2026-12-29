@@ -1,5 +1,5 @@
 import type { AlertGateway, AlertPermission } from '../../application/ports';
-import { isReminderGroup } from '../../domain/reminders/reminders';
+import { isReminderGroup, type LiveChoices } from '../../domain/reminders/reminders';
 import { done, fail } from '../../domain/shared/result';
 import type { Supabase } from '../supabase/client';
 import { toFailure, type RemoteError } from '../supabase/errors';
@@ -32,7 +32,7 @@ export function createPhoneAlerts(db: Supabase | null): AlertGateway {
   };
   const save = async (name: string, args: object) => { const { error } = await db.rpc(name, args); if (error) throw error; };
 
-  const connect = async (check: boolean): Promise<string> => {
+  const connect = async (check: boolean, live?: LiveChoices): Promise<string> => {
     await navigator.serviceWorker.register('/sw.js');
     const { pushManager } = await navigator.serviceWorker.ready;
     let current = await pushManager.getSubscription();
@@ -41,7 +41,7 @@ export function createPhoneAlerts(db: Supabase | null): AlertGateway {
       if (current && toText(current.options.applicationServerKey) !== key) { await current.unsubscribe(); current = null; }
       current ??= await pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toBytes(key) });
     }
-    await save('save_device', { p_endpoint: current.endpoint, p_p256dh: toText(current.getKey('p256dh')), p_auth: toText(current.getKey('auth')) });
+    await save('save_device', { p_endpoint: current.endpoint, p_p256dh: toText(current.getKey('p256dh')), p_auth: toText(current.getKey('auth')), p_notes: live?.notes, p_chores: live?.chores, p_streak: live?.streak });
     return current.endpoint;
   };
 
@@ -58,8 +58,8 @@ export function createPhoneAlerts(db: Supabase | null): AlertGateway {
         return done;
       } catch (error) { return toFailure(error as RemoteError); }
     },
-    async replace(alerts) {
-      await connect(false);
+    async replace(alerts, live) {
+      await connect(false, live);
       await save('save_alerts', { p_alerts: alerts.map(({ at, group, title, body }) => ({ at: at.toISOString(), kind: group, title, body })) });
     },
     async wipe() {

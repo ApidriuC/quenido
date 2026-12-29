@@ -7,6 +7,7 @@ import { checkMovement } from '../../domain/money/forms';
 import { toDraft, type Balances, type Movement, type MovementDraft } from '../../domain/money/ledger';
 import { formatMoney } from '../../domain/money/money';
 import { leftAfter } from '../../domain/money/overview';
+import { hasFund } from '../../domain/money/split';
 import { GoalEgg } from '../art/GoalEgg';
 import { DateField } from '../components/calendar';
 import { Sheet } from '../components/layout';
@@ -41,7 +42,7 @@ function ContributionForm({ old, goal }: { old: Movement | null; goal: Goal | nu
   // Se mira la meta sin este aporte: así editarlo no lo cuenta dos veces.
   const empty = goal && { ...goal, saved: goal.saved - (saved?.amount ?? 0) }, put = goal ? (ledger.put[goal.id] ?? 0) - (saved && sameMonth(saved.movedOn, date) ? saved.amount : 0) : 0;
   const room = empty ? roomLeft(empty) : 0, quota = empty ? suggestedNow(empty, put) : 0;
-  const [draft, setDraft] = useState<MovementDraft>(() => (old ? toDraft(old) : { name: goal?.name ?? '', icon: ICONS[goal?.accessory ?? 'nada'], amount: quota, flow: 'out', source: 'shared', movedOn: date, billId: null, dueOn: null, goalId: goal?.id ?? null }));
+  const [draft, setDraft] = useState<MovementDraft>(() => (old ? toDraft(old) : { name: goal?.name ?? '', icon: ICONS[goal?.accessory ?? 'nada'], amount: quota, flow: 'out', source: hasFund(nest.plan) ? 'shared' : 'own', movedOn: date, billId: null, dueOn: null, goalId: goal?.id ?? null }));
   const change = (part: Partial<MovementDraft>) => setDraft((now) => ({ ...now, ...part })), most = empty ? room : undefined, form = useAction(() => checkMovement(draft, date, most));
   const before = leftAfter(nest, ledger, date, { ...draft, amount: 0 }, id), after = leftAfter(nest, ledger, date, draft, id), own = draft.source === 'own', [afterText, left] = whatIsLeft(own, before, after);
   const finish = (text: string) => () => { cheer(text); router.back(); };

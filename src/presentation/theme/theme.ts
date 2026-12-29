@@ -11,7 +11,8 @@ export const depth = {
   bar: '0px -5px 20px rgba(69, 16, 49, 0.2), 0px -1px 3px rgba(69, 16, 49, 0.1)',
 } as const;
 
-export const BAR_CURVE = 28;
+// NEST_RISE es lo que el botón del nido sobresale por encima de la barra.
+export const BAR_CURVE = 28, NEST_RISE = 30;
 
 export const font = {
   regular: 'Fredoka_400Regular', medium: 'Fredoka_500Medium', semibold: 'Fredoka_600SemiBold', bold: 'Fredoka_700Bold',

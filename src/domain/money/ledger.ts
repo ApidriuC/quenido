@@ -4,9 +4,9 @@ import { splitMonth, type Incomes, type MonthPlan, type Seat } from './split';
 export type Source = 'shared' | 'own';
 export type Movement = {
   id: string; ownerId: string | null; name: string; icon: string; amount: number;
-  flow: 'in' | 'out'; source: Source; movedOn: IsoDate; billId: string | null; dueOn: IsoDate | null; goalId: string | null; household: boolean; toGoal: boolean;
+  flow: 'in' | 'out'; source: Source; movedOn: IsoDate; billId: string | null; dueOn: IsoDate | null; goalId: string | null; household: boolean; toGoal: boolean; things: number | null;
 };
-export type MovementDraft = Omit<Movement, 'id' | 'ownerId' | 'household' | 'toGoal'>;
+export type MovementDraft = Omit<Movement, 'id' | 'ownerId' | 'household' | 'toGoal' | 'things'>;
 export type Bill = { id: string; ownerId: string | null; name: string; icon: string; amount: number; dueDay: number; personal: boolean; main: boolean; createdOn: IsoDate };
 export type BillDraft = Omit<Bill, 'id' | 'ownerId' | 'createdOn'>;
 export type Balances = Record<Source, number> & { saving: number };

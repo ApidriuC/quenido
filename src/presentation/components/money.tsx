@@ -16,14 +16,14 @@ import { Label, PEN, RoundButton, Text } from './ui';
 export const NARROW = 360;
 const GAIN = '#0b6e52', PAID = '#0c4a38', LATE = '#b3123f';
 
-function Bar({ value }: { value: number }) {
+export function Bar({ value, tone = color.blue }: { value: number; tone?: string }) {
   const [width] = useState(() => new Animated.Value(value)), shown = useRef(value);
   useEffect(() => {
     if (shown.current === value) return;
     shown.current = value;
     void AccessibilityInfo.isReduceMotionEnabled().then((still) => (still ? width.setValue(value) : Animated.spring(width, { toValue: value, friction: 7, useNativeDriver: false }).start()));
   }, [value, width]);
-  return <View style={styles.track}><Animated.View style={[styles.fill, { width: width.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'], extrapolate: 'clamp' }) }]} /></View>;
+  return <View style={styles.track}><Animated.View style={[styles.fill, { backgroundColor: tone, width: width.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'], extrapolate: 'clamp' }) }]} /></View>;
 }
 
 type PurseProps = { purse: Purse; title: string; overTitle: string; baseName: string; back: string; halo: string; art: ReactNode };
@@ -87,9 +87,9 @@ export function NextBill({ bill, nest, now }: Omit<BillRowProps, 'edit'>) {
 }
 
 export function MovementRow({ movement, nest, now, hideDay = false }: { movement: Movement; nest: Nest; now: IsoDate; hideDay?: boolean }) {
-  const router = useRouter(), gain = movement.flow === 'in', note = [hideDay ? '' : nearDate(movement.movedOn, now), movementNote(movement, nest)].filter(Boolean).join(', ');
+  const router = useRouter(), theirs = movement.source === 'own' && movement.ownerId !== nest.me.userId, gain = movement.flow === 'in', note = [hideDay ? '' : nearDate(movement.movedOn, now), movementNote(movement, nest)].filter(Boolean).join(', ');
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${movement.name}, ${gain ? 'entraron' : 'salieron'} ${formatMoney(movement.amount)}${note ? `, ${note}` : ''}`} style={styles.row}
+    <Pressable accessibilityRole={theirs ? 'text' : 'button'} disabled={theirs} accessibilityLabel={`${movement.name}, ${gain ? 'entraron' : 'salieron'} ${formatMoney(movement.amount)}${note ? `, ${note}` : ''}`} style={styles.row}
       onPress={() => router.push({ pathname: movement.toGoal ? '/contribution' : movement.dueOn ? '/payment' : '/movement', params: { id: movement.id } })}>
       <Chip icon={movement.icon} />
       <View style={{ flex: 1 }}><Text weight="semibold">{movement.name}</Text>{note ? <Text size={14} tone={color.soft}>{note}</Text> : null}</View>
@@ -142,7 +142,7 @@ export function PercentSlider({ value, label, onChange }: { value: number; label
 const KNOB = 34;
 const styles = StyleSheet.create({
   track: { height: 14, borderRadius: 7, overflow: 'hidden', backgroundColor: color.white },
-  fill: { height: 14, borderRadius: 7, backgroundColor: color.blue },
+  fill: { height: 14, borderRadius: 7 },
   purse: { overflow: 'hidden', padding: 16, paddingLeft: 18, borderRadius: 28 },
   halo: { position: 'absolute', right: -16, top: -14, width: 142, height: 142, borderRadius: 71, alignItems: 'center', justifyContent: 'center' },
   tile: { flex: 1, paddingVertical: 9, paddingHorizontal: 12, borderRadius: 20, backgroundColor: color.white },

@@ -1,4 +1,5 @@
 import { done, fail, ok, type Result } from '../../domain/shared/result';
+import { connection } from '../connection/connection';
 import { isRepeated, toFailure, type RemoteError } from './errors';
 
 export type Reply<T> = { data: T; error: RemoteError | null };
@@ -6,6 +7,7 @@ export type Reply<T> = { data: T; error: RemoteError | null };
 const PAGE = 500, MAX_PAGES = 20;
 
 export const settle = async <T>(request: PromiseLike<Reply<T>>): Promise<Result<T>> => {
+  if (!connection.on()) return fail('offline');
   try { const { data, error } = await request; return error ? toFailure(error) : ok(data); } catch (error) { return toFailure(error as Error); }
 };
 
@@ -19,6 +21,7 @@ export const changeOne = async (request: PromiseLike<Reply<{ id: string }[] | nu
 
 // Si la respuesta de un intento anterior se perdió, la fila ya existe: se actualiza en vez de duplicarla.
 export const addOnce = async (request: PromiseLike<Reply<unknown>>, update: () => Promise<Result>): Promise<Result> => {
+  if (!connection.on()) return fail('offline');
   try { const { error } = await request; return !error ? done : isRepeated(error) ? update() : toFailure(error); } catch (error) { return toFailure(error as Error); }
 };
 

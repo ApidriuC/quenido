@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { formatMoney, parseMoney } from '../../domain/money/money';
-import { splitMonth, type MonthPlan, type SplitMode } from '../../domain/money/split';
+import { hasFund, splitMonth, type MonthPlan, type SplitMode } from '../../domain/money/split';
 import { checkPlan, nestIncomes } from '../../domain/nest/nest';
 import { BirdIcon } from '../art/Bird';
 import { Field } from '../components/fields';
@@ -38,7 +38,7 @@ export function SplitScreen() {
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 }}>
           {parts.map(([name, amount, tone]) => <View key={name}><View style={styles.legend}><View style={[styles.dot, { backgroundColor: tone }]} /><Text size={14}>{name}</Text></View><Text weight="semibold">{formatMoney(amount)}</Text></View>)}
         </View>
-        <Text weight="bold" size={18} style={{ marginTop: 14 }}>{MODES[plan.splitMode].title}</Text>
+        <Text weight="bold" size={18} style={{ marginTop: 14 }}>{hasFund(plan) ? MODES[plan.splitMode].title : 'Sin fondo, cada quien con lo suyo'}</Text>
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
           {people.map(({ name, seat, look, flip }) => (
             <View key={seat} style={[styles.person, { backgroundColor: look.tint }]}>

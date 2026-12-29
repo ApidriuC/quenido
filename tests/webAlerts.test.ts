@@ -44,13 +44,15 @@ it('pregunta el permiso apenas se toca el botón y luego conecta el celular', as
   expect(await alerts.test()).toEqual({ ok: true, value: undefined });
   expect(log).toEqual(['preguntar', '/sw.js', 'key', 'suscribir', 'save_device', 'hello']);
   expect(saved[0]).toMatchObject({ p_endpoint: 'https://web.push.apple.com/a' });
+  expect(saved[0]).toHaveProperty('p_notes', undefined);
   expect(JSON.stringify(saved[0])).not.toMatch(/[+/]"|=/);
 });
 
 it('guarda los avisos con su hora y no pide otra conexión si ya la tiene', async () => {
   const { alerts, log, saved } = await setup();
-  await alerts.replace([alert]); await alerts.replace([]);
+  await alerts.replace([alert], { notes: true, chores: false, streak: true }); await alerts.replace([], { notes: false, chores: true, streak: false });
   expect(log).toEqual(['/sw.js', 'key', 'suscribir', 'save_device', 'save_alerts', '/sw.js', 'save_device', 'save_alerts']);
+  expect([saved[0], saved[2]]).toMatchObject([{ p_notes: true, p_chores: false, p_streak: true }, { p_notes: false, p_chores: true, p_streak: false }]);
   expect(saved[1]).toEqual({ p_alerts: [{ at: '2027-01-01T13:00:00.000Z', kind: 'bills', title: 'Luz vence hoy', body: 'x' }] });
 });
 
@@ -82,7 +84,7 @@ it('si se toca muy seguido, dice cuánto falta y no molesta al servidor', async 
 
 it('al salir desconecta el celular y borra lo que ya se ve', async () => {
   const { alerts, log } = await setup();
-  await alerts.replace([alert]); log.length = 0; await alerts.wipe();
+  await alerts.replace([alert], { notes: true, chores: false, streak: true }); log.length = 0; await alerts.wipe();
   expect(log).toEqual(['cerrar', 'desconectar']);
 });
 
@@ -95,9 +97,9 @@ it('sin la app instalada no se rompe', async () => {
 it('abre solo secciones conocidas, con la app cerrada o abierta', async () => {
   const bad = await setup({ search: '?aviso=/new-password' }), opened: string[] = [];
   bad.alerts.watch((group) => opened.push(`malo ${group}`))();
-  const { alerts, hear, listeners } = await setup({ search: '?aviso=dates' }), stop = alerts.watch((group) => opened.push(group));
+  const { alerts, hear, listeners } = await setup({ search: '?aviso=notes' }), stop = alerts.watch((group) => opened.push(group));
   for (const data of [{ aviso: 'bills' }, { aviso: 'https://malo.com' }, null, 'bills', { otro: 1 }]) hear(data);
-  expect(opened).toEqual(['dates', 'bills']);
+  expect(opened).toEqual(['notes', 'bills']);
   stop();
   expect(listeners.size).toBe(0);
 });

@@ -2,14 +2,7 @@ import type { ReactNode } from 'react';
 import { Circle, Ellipse, G, Path, Rect, Svg } from 'react-native-svg';
 import type { Plume } from '../theme/theme';
 import { Bird } from './Bird';
-import { Cloud, Heart } from './Scene';
-
-const Tree = ({ x, y, scale }: { x: number; y: number; scale: number }) => (
-  <G transform={`translate(${x} ${y}) scale(${scale})`}>
-    <Path d="M0 -20V14" stroke="#94501f" strokeWidth={7} strokeLinecap="round" />
-    <Circle cx={0} cy={-38} r={24} fill="#3fc39f" /><Circle cx={-14} cy={-24} r={15} fill="#3fc39f" /><Circle cx={15} cy={-24} r={16} fill="#3fc39f" /><Circle cx={-7} cy={-44} r={8} fill="#7fdcc0" />
-  </G>
-);
+import { Cloud, Heart, Tree } from './Scene';
 
 const PETALS = [0, 72, 144, 216, 288].map((turn) => { const at = (turn * Math.PI) / 180; return [Math.sin(at) * 6.5, -Math.cos(at) * 6.5] as const; });
 const Flower = ({ x, y, fill, scale = 1 }: { x: number; y: number; fill: string; scale?: number }) => (
@@ -35,30 +28,31 @@ export const Portrait = ({ plume, label }: { plume: Plume; label: string }) => (
   </Svg>
 );
 
-// Cada franja se dibuja dos veces seguidas para que pueda correr sin que se note dónde vuelve a empezar.
+// Cada franja se dibuja varias veces seguidas para que pueda correr sin que se note dónde vuelve a empezar.
 type Strip = { width: number; height: number; children: ReactNode };
-const Twice = ({ width, height, scale, children }: Strip & { scale: number }) => (
-  <Svg width={width * 2 * scale} height={height * scale} viewBox={`0 0 ${width * 2} ${height}`}>{children}<G transform={`translate(${width} 0)`}>{children}</G></Svg>
+type Run = { scale: number; times: number };
+const Repeat = ({ width, height, scale, times, children }: Strip & Run) => (
+  <Svg width={width * times * scale} height={height * scale} viewBox={`0 0 ${width * times} ${height}`}>{Array.from({ length: times }, (_, i) => <G key={i} transform={`translate(${width * i} 0)`}>{children}</G>)}</Svg>
 );
 
 export const SKY = { width: 480, top: 120 }, HILLS = { width: 390, top: 340 }, LAWN = { width: 390, top: 440 };
 
-export const Clouds = ({ scale }: { scale: number }) => (
-  <Twice width={SKY.width} height={200} scale={scale}><Cloud x={40} y={60} scale={0.9} /><Cloud x={226} y={140} scale={0.7} /><Cloud x={384} y={46} scale={0.6} /></Twice>
+export const Clouds = ({ scale, times }: Run) => (
+  <Repeat width={SKY.width} height={200} scale={scale} times={times}><Cloud x={40} y={60} scale={0.9} /><Cloud x={226} y={140} scale={0.7} /><Cloud x={384} y={46} scale={0.6} /></Repeat>
 );
 
-export const Hills = ({ scale }: { scale: number }) => (
-  <Twice width={HILLS.width} height={220} scale={scale}>
+export const Hills = ({ scale, times }: Run) => (
+  <Repeat width={HILLS.width} height={220} scale={scale} times={times}>
     <Tree x={70} y={78} scale={0.8} /><Tree x={108} y={76} scale={1.05} /><Tree x={300} y={116} scale={0.9} />
     <Path d="M-1 100C65 60 130 60 195 100S325 140 391 100V220H-1Z" fill="#7fdcc0" />
-  </Twice>
+  </Repeat>
 );
 
-export const Lawn = ({ scale }: { scale: number }) => (
-  <Twice width={LAWN.width} height={440} scale={scale}>
+export const Lawn = ({ scale, times }: Run) => (
+  <Repeat width={LAWN.width} height={440} scale={scale} times={times}>
     <Path d="M-1 40C65 18 130 18 195 40S325 62 391 40V440H-1Z" fill="#3fc39f" />
     <Grass x={34} y={84} /><Grass x={228} y={92} /><Grass x={330} y={104} /><Grass x={120} y={150} /><Grass x={286} y={196} /><Grass x={56} y={262} /><Grass x={196} y={318} /><Grass x={352} y={330} />
     <Flower x={84} y={116} fill="#ffffff" /><Flower x={274} y={132} fill="#ffd0e1" scale={1.1} /><Flower x={178} y={196} fill="#ffe34d" scale={1.2} /><Flower x={344} y={236} fill="#ffffff" scale={1.3} /><Flower x={112} y={300} fill="#ffd0e1" scale={1.4} />
     <Heart x={242} y={278} scale={0.9} />
-  </Twice>
+  </Repeat>
 );

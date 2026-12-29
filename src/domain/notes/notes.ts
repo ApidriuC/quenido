@@ -16,4 +16,5 @@ const newest = (a: Note, b: Note) => Date.parse(b.createdAt) - Date.parse(a.crea
 export const notesOf = (notes: Note[], date: IsoDate) => notes.filter((note) => writtenOn(note) === date).sort(newest);
 export const keptNotes = (notes: Note[]) => notes.filter((note) => note.kept).sort(newest);
 export const latestFrom = (notes: Note[], authorId: string | undefined, date: IsoDate) => notesOf(notes, date).find((note) => note.authorId === authorId) ?? null;
+export const unreadNotes = (notes: Note[], userId: string, date: IsoDate, seenAt: string) => notesOf(notes, date).filter(({ authorId, createdAt }) => authorId !== null && authorId !== userId && Date.parse(createdAt) > (Date.parse(seenAt) || 0));
 export const canRelease = ({ kept, keptBy }: Note, userId: string) => !kept || keptBy === null || keptBy === userId;

@@ -3,6 +3,7 @@ import type { Movement, Source } from '../../domain/money/ledger';
 import { formatMoney } from '../../domain/money/money';
 import type { BillState, Purse } from '../../domain/money/overview';
 import type { Nest } from '../../domain/nest/nest';
+import { countThings } from './market';
 import { listed } from './words';
 
 export const BILLS: Record<Source, { title: string; note: string }> = {
@@ -37,6 +38,7 @@ export function movementNote(movement: Movement, nest: Nest): string {
     if (movement.source === 'shared') return `${movement.household ? 'Pago del hogar' : 'Pago personal'}, ${ownerName(movement.ownerId, nest)}`;
     return movement.household ? 'Pago del hogar' : 'De mis pagos';
   }
+  if (movement.things !== null) return [movement.things ? countThings(movement.things) : '', movement.source === 'shared' || movement.ownerId !== nest.me.userId ? ownerName(movement.ownerId, nest) : ''].filter(Boolean).join(', ');
   const extra = movement.toGoal ? 'Para un huevito' : movement.flow === 'in' ? 'Ingreso extra' : '';
   return movement.source === 'shared' ? [extra, ownerName(movement.ownerId, nest)].filter(Boolean).join(', ') : extra;
 }

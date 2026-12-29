@@ -54,6 +54,13 @@ const TEXT: Record<ErrorCode, string> = {
   too_many_rows: 'Llegaron al máximo que se puede guardar aquí.',
   alert_unsent: 'El aviso no salió. Espera un minuto y prueba otra vez.',
   alert_wait: 'Sale máximo uno por minuto.',
+  thing_required: 'Escribe qué falta.',
+  thing_listed: 'Eso ya está en la lista.',
+  quantity_invalid: 'Usa letras o números en la cantidad.',
+  already_bought: 'Eso ya no está en la lista. Quizás tu pareja anotó la compra primero.',
+  chore_required: 'Escribe qué hay que hacer.',
+  days_required: 'Escoge al menos un día.',
+  partner_silent: 'Tu pareja no tiene los avisos de la racha activados. Escríbele para que entre.',
 };
 const FALLBACK_WAIT: Partial<Record<ErrorCode, string>> = { too_many_attempts: 'Espera unos minutos.', too_many_emails: 'Espera un minuto para pedir otro.', invite_locked: 'Espera una hora e intenta otra vez.' };
 

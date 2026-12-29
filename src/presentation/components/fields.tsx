@@ -5,11 +5,12 @@ import { BIRD_COLORS, type BirdColor } from '../../domain/nest/nest';
 import type { FieldName } from '../../domain/shared/result';
 import { color, plumes } from '../theme/theme';
 import { FieldIssue, useField, wrongBox } from './form';
-import { Glyph, Label, Text, input as look } from './ui';
+import { Glyph, Label, TICK, Text, input as look } from './ui';
 
 const EYE = 'M2.5 12C5 7.5 8.3 5.5 12 5.5S19 7.5 21.5 12C19 16.5 15.7 18.5 12 18.5S5 16.5 2.5 12ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z';
 
-const TICK = 'M5 12.5l4.5 4.5L19 7.5';
+// En la web, Pressable solo atiende la barra espaciadora cuando es un botón.
+export const onSpace = (toggle: () => void) => (Platform.OS === 'web' ? { onKeyDown: (event: KeyboardEvent) => { if (event.key === ' ') { event.preventDefault(); if (!event.repeat) toggle(); } } } : {}) as object;
 
 type FieldProps = TextInputProps & { label: string; name?: FieldName; right?: ReactNode };
 
@@ -64,11 +65,9 @@ export function CodeField({ value, onChange, onDone }: { value: string; onChange
 
 export function Check({ name, value, onChange, children }: { name: FieldName; value: boolean; onChange: (value: boolean) => void; children: string }) {
   const { box, wrong, issue, touch } = useField(name), toggle = () => { onChange(!value); touch(); };
-  // En la web, Pressable solo atiende la barra espaciadora cuando es un botón.
-  const keys = Platform.OS === 'web' ? { onKeyDown: (event: KeyboardEvent) => { if (event.key === ' ') { event.preventDefault(); if (!event.repeat) toggle(); } } } : {};
   return (
     <View ref={box} collapsable={false}>
-      <Pressable role="checkbox" aria-checked={value} accessibilityLabel={issue ? `${children} ${issue}` : children} onPress={toggle} {...keys as object} style={styles.check}>
+      <Pressable role="checkbox" aria-checked={value} accessibilityLabel={issue ? `${children} ${issue}` : children} onPress={toggle} {...onSpace(toggle)} style={styles.check}>
         <View style={[styles.tick, value && styles.ticked, wrong && wrongBox]}>{value ? <Glyph d={TICK} size={20} stroke={color.white} width={3.2} /> : null}</View>
         <Text style={{ flex: 1 }}>{children}</Text>
       </Pressable>

@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BACK, Card, RoundButton, Text } from '../components/ui';
 import { privacySections } from '../copy/privacy';
@@ -9,7 +9,7 @@ import { color } from '../theme/theme';
 export function PrivacyScreen() {
   const router = useRouter(), { owner } = useSession().services, { top, bottom } = useSafeAreaInsets();
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: color.pink }} contentContainerStyle={{ padding: 16, paddingTop: Math.max(top, 20) + 8, paddingBottom: bottom + 32, gap: 12 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: color.pink }} contentContainerStyle={[styles.sheet, { paddingTop: Math.max(top, 20) + 8, paddingBottom: bottom + 32 }]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <RoundButton label="Volver" d={BACK} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
         <Text weight="bold" size={30} accessibilityRole="header">Privacidad</Text>
@@ -23,3 +23,5 @@ export function PrivacyScreen() {
     </ScrollView>
   );
 }
+
+const styles = StyleSheet.create({ sheet: { width: '100%', maxWidth: 760, alignSelf: 'center', padding: 16, gap: 12 } });

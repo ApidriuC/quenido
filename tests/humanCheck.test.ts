@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { parseSiteKey } from '../src/infrastructure/config/env';
 import { createAuthGateway } from '../src/infrastructure/supabase/authGateway';
 import type { Supabase } from '../src/infrastructure/supabase/client';
+import type { SavedSession } from '../src/infrastructure/supabase/savedSession';
+import { connection } from '../src/infrastructure/connection/connection';
 import { errorText } from '../src/presentation/copy/errors';
 
 const KEY = `0x4${'A'.repeat(21)}`, LOOK = { title: 'Un momentico', note: 'x', cancel: 'Ahora no', ink: '#000', paper: '#fff', tint: '#eee', heading: 'a', body: 'b' };
@@ -86,7 +88,7 @@ describe('las puertas que mandan correos', () => {
   const answer = (name: string) => async (...sent: unknown[]) => { calls.push([name, sent]); return reply; };
   const auth = Object.fromEntries(['signUp', 'resend', 'signInWithPassword', 'resetPasswordForEmail', 'verifyOtp', 'updateUser'].map((name) => [name, answer(name)]));
   let count = 0;
-  const gateway = createAuthGateway({ auth } as unknown as Supabase, async (action) => `${action}-${++count}`);
+  const gateway = createAuthGateway({ auth } as unknown as Supabase, {} as SavedSession, connection, async (action) => `${action}-${++count}`);
 
   it('cada una lleva su propia prueba', async () => {
     await gateway.signUp({ email: 'a@b.co', password: 'x', fullName: 'Ana' }); await gateway.resendSignUp('a@b.co'); await gateway.signIn('a@b.co', 'x'); await gateway.requestReset('a@b.co');

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Switch, View } from 'react-native';
 import { checkBill } from '../../domain/money/forms';
 import type { Bill, BillDraft } from '../../domain/money/ledger';
+import { hasFund } from '../../domain/money/split';
 import { DayField } from '../components/calendar';
 import { Field } from '../components/fields';
 import { IconPicker } from '../components/icons';
@@ -16,9 +17,9 @@ import { useMoney } from '../session/useMoney';
 import { color } from '../theme/theme';
 
 export function BillScreen() {
-  const { id, source } = useLocalSearchParams<{ id?: string; source?: string }>(), { ledger } = useMoney(), [old] = useState(() => ledger.bills.find((bill) => bill.id === id) ?? null);
+  const { id, source } = useLocalSearchParams<{ id?: string; source?: string }>(), { nest, ledger } = useMoney(), [old] = useState(() => ledger.bills.find((bill) => bill.id === id) ?? null);
   if (id && !old) return <Sheet title="Pago"><Text>Ese pago ya no está. Quizás tu pareja lo quitó.</Text></Sheet>;
-  return <BillForm old={old} personal={source === 'own'} />;
+  return <BillForm old={old} personal={source === 'own' || (source !== 'shared' && !hasFund(nest.plan))} />;
 }
 
 function BillForm({ old, personal }: { old: Bill | null; personal: boolean }) {

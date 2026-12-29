@@ -13,6 +13,7 @@ const soon = (minutes: number) => new Date(Date.now() + minutes * 60_000).toISOS
 const luz = (over: object = {}) => ({ at: soon(5), kind: 'bills', title: 'Luz vence hoy', body: 'Míralo en Dinero.', ...over });
 const rows = async <T>(sql: string, params: unknown[] = []) => (await base.db.query<T>(sql, params)).rows;
 const arrive = () => base.db.exec(`update private.alerts set at = now() - interval '1 minute'`);
+const as = (token: string) => ({ Authorization: `Bearer ${token}`, Origin: SITE });
 const sender = async () => (await rows<{ sender: string }>('select sender from private.push_setup'))[0]!.sender;
 
 const DB_CALLS: Record<string, string> = {
@@ -87,7 +88,7 @@ describe('quién puede tocar los avisos', () => {
   it('nadie lee las tablas ni usa las funciones internas', async () => {
     await save(ana, `${APPLE}ana`); await plan(ana, [luz()]);
     for (const who of [null, ana, beto]) {
-      for (const table of ['devices', 'alerts', 'push_setup']) await expect(base.as(who, `select * from private.${table}`)).rejects.toThrow(/login_needed|permission denied/);
+      for (const table of ['devices', 'alerts', 'push_setup', 'note_bells']) await expect(base.as(who, `select * from private.${table}`)).rejects.toThrow(/login_needed|permission denied/);
       for (const call of [`push_setup()`, `take_greeting('${ana.id}', '${APPLE}ana')`, `take_alerts('x')`, `finish_alerts('{}', '{}')`]) await expect(base.as(who, `select * from ${call}`)).rejects.toThrow(/login_needed|permission denied/);
       await expect(base.as(who, 'select private.ring_alerts()')).rejects.toThrow(/login_needed|permission denied/);
     }
@@ -129,8 +130,6 @@ describe('quién puede tocar los avisos', () => {
 });
 
 describe('la función que manda los avisos', () => {
-  const as = (token: string) => ({ Authorization: `Bearer ${token}`, Origin: SITE });
-
   it('exige sesión, y la clave del reloj no sirve desde una página', async () => {
     const { ask, handle } = server();
     expect((await ask({ do: 'key' })).status).toBe(401);
@@ -206,5 +205,83 @@ describe('la función que manda los avisos', () => {
     expect(await rows('select user_id from private.alerts')).toEqual([{ user_id: ana.id }]);
     await base.db.exec(`update private.alerts set at = now() - interval '3 hours'; select private.ring_alerts()`);
     expect(await rows('select 1 from private.alerts')).toEqual([]);
+  });
+});
+
+describe('el aviso de una notica nueva', () => {
+  const leave = (who: { id: string }, body = 'Te dejé café listo.') => base.as(who, 'insert into notes (body, paper) values ($1, $2)', [body, '#ffe34d']);
+  const waiting = () => rows<{ user_id: string; kind: string; title: string; body: string; now: boolean }>('select user_id, kind, title, body, at <= now() as now from private.alerts order by at');
+  const link = async () => { const { rows: [made] } = await base.as<{ code: string }>(ana, 'select code from create_invite()'); await base.as(beto, 'select join_nest($1)', [made!.code]); };
+  const quiet = (who: { id: string }, endpoint: string, notes: boolean | null) => base.as(who, 'select save_device($1, $2, $3, $4)', [endpoint, P256DH, AUTH, notes]);
+  const choices = () => rows<{ endpoint: string; notes: boolean }>('select endpoint, notes from private.devices order by endpoint');
+
+  it('llega de una vez, solo a la pareja, sin lo que dice, y abre las noticas', async () => {
+    const { ask, posted } = server(), hers = await phone('ana'), his = await phone('beto');
+    await link(); await ask({ do: 'key' }, as('de-ana'));
+    await save(ana, hers.device.endpoint, hers.device.p256dh, hers.device.auth); await save(beto, his.device.endpoint, his.device.p256dh, his.device.auth);
+    await leave(ana, 'El anillo está en el cajón');
+    const [asked] = await rows<{ headers: Record<string, string> }>('select headers from net.asked');
+    expect(await (await ask({ do: 'send' }, asked!.headers)).json()).toEqual({ sent: 1 });
+    expect(posted.map(({ url }) => url)).toEqual([his.device.endpoint]);
+    const { notification } = await his.open(posted[0]!.init.body as Uint8Array);
+    expect(notification).toMatchObject({ title: 'Ana te dejó una notica', navigate: `${SITE}/?aviso=notes` });
+    expect(JSON.stringify(notification)).not.toMatch(/anillo|cajón/);
+    expect(await waiting()).toEqual([]);
+  });
+
+  it('varias seguidas se juntan y no llueven avisos', async () => {
+    const { ask } = server();
+    await link(); await ask({ do: 'key' }, as('de-ana')); await save(beto, `${APPLE}beto`);
+    const clock = { 'x-quenido-sender': await sender() };
+    for (let i = 0; i < 3; i++) await leave(ana);
+    expect(await waiting()).toMatchObject([{ user_id: beto.id, title: 'Ana te dejó varias noticas', now: true }]);
+    await ask({ do: 'send' }, clock);
+    for (let i = 0; i < 20; i++) await leave(ana);
+    expect(await waiting()).toMatchObject([{ user_id: beto.id, title: 'Ana te dejó varias noticas', now: false }]);
+    expect(await (await ask({ do: 'send' }, clock)).json()).toEqual({ sent: 0 });
+    expect(await rows('select 1 from net.asked')).toHaveLength(1);
+
+    await arrive(); await base.db.exec('select private.ring_alerts()'); await ask({ do: 'send' }, clock);
+    await base.db.exec(`update private.note_bells set rings_at = now() - interval '3 minutes'`);
+    await leave(ana);
+    expect(await waiting()).toMatchObject([{ title: 'Ana te dejó una notica', now: true }]);
+  });
+
+  it('no sale si nadie lo puede recibir', async () => {
+    await save(ana, `${APPLE}ana`); await leave(ana);
+    expect(await waiting()).toEqual([]);
+    await link(); await leave(ana);
+    expect(await waiting()).toEqual([]);
+    await quiet(beto, `${APPLE}beto`, false); await leave(ana);
+    expect(await waiting()).toEqual([]);
+    expect(await rows('select 1 from public.notes')).toHaveLength(3);
+  });
+
+  it('cada celular guarda si los quiere, y solo llegan donde están prendidos', async () => {
+    const { ask, posted } = server();
+    await link(); await ask({ do: 'key' }, as('de-ana'));
+    await quiet(beto, `${APPLE}a`, false); await quiet(beto, `${APPLE}b`, null);
+    await quiet(beto, `${APPLE}a`, null); await save(beto, `${APPLE}a`);
+    expect(await choices()).toEqual([{ endpoint: `${APPLE}a`, notes: false }, { endpoint: `${APPLE}b`, notes: true }]);
+    await leave(ana); await ask({ do: 'send' }, { 'x-quenido-sender': await sender() });
+    expect(posted.map(({ url }) => url)).toEqual([`${APPLE}b`]);
+    await quiet(ana, `${APPLE}a`, null);
+    expect((await choices())[0]).toEqual({ endpoint: `${APPLE}a`, notes: true });
+  });
+
+  it('nadie los inventa ni los borra al guardar los suyos', async () => {
+    await link(); await save(beto, `${APPLE}beto`); await leave(ana);
+    await base.db.exec(`update private.alerts set at = now() + interval '1 minute'`);
+    await plan(beto, [luz({ kind: 'notes', title: 'Inventado' }), luz()]); await plan(beto, []);
+    expect(await waiting()).toMatchObject([{ kind: 'notes', title: 'Ana te dejó una notica' }]);
+    await expect(base.as(ana, 'select private.tell_note()')).rejects.toThrow(/permission denied|trigger/);
+  });
+
+  it('si el aviso falla, la notica se guarda igual', async () => {
+    await link(); await save(beto, `${APPLE}beto`);
+    await base.db.exec('alter table private.note_bells rename to otra');
+    try { await leave(ana); } finally { await base.db.exec('alter table private.otra rename to note_bells'); }
+    expect(await rows('select body from public.notes')).toEqual([{ body: 'Te dejé café listo.' }]);
+    expect(await waiting()).toEqual([]);
   });
 });

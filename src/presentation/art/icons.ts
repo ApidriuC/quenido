@@ -37,6 +37,15 @@ export const ICONS: Icon[] = [
   { id: 'maletin', label: 'Trabajo', tone: '#a8571a', d: 'M3 8h18v12H3zM9 8V4h6v4M3 13h18' },
   { id: 'camara', label: 'Fotos', tone: '#0a86c9', d: 'M3 8h5l2 -3h4l2 3h5v11H3zM8.8 13a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0z' },
   { id: 'flor', label: 'Flores', tone: '#c2185b', d: 'M9.7 4.8a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0zM13.7 8a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0zM12.100000000000001 12.4a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0zM7.3 12.4a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0zM5.7 8a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0zM12 15v6M12 20c2 -3 4 -3 6 -3' },
+  { id: 'olla', label: 'Cocinar', tone: '#e2451f', d: 'M5 10.5h14V16a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM2.8 13H5M19 13h2.2M9.5 7c0-2 1.5-1.6 1.5-3.6M14 7c0-2 1.5-1.6 1.5-3.6' },
+  { id: 'platos', label: 'Lavar platos', tone: '#0a86c9', d: 'M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0-17 0zM7.8 12a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0-8.4 0z' },
+  { id: 'basura', label: 'Sacar la basura', tone: '#451031', d: 'M4.5 7h15M9 7V4h6v3M6.5 7l1 13h9l1-13M10.5 11v5M13.5 11v5' },
+  { id: 'lavadora', label: 'Lavar ropa', tone: '#2b50f0', d: 'M5 3h14v18H5zM5 7.5h14M8 5.3h.01M8.2 14.2a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0z' },
+  { id: 'escoba', label: 'Barrer', tone: '#a8571a', d: 'M15.5 3l-3.5 8.5M7.5 11.5l8.5 3.4L14.5 21H4zM8.7 17l-1 4M12 17.8l-.6 3.2' },
+  { id: 'cama', label: 'Tender la cama', tone: '#7a3fe0', d: 'M3 20v-7h18v7M3 17h18M5 13V7h14v6M8 13v-2.5h8V13' },
+  { id: 'bano', label: 'Lavar el baño', tone: '#0b8f6d', d: 'M3.5 12h17v2a5 5 0 0 1-5 5h-7a5 5 0 0 1-5-5zM6.5 12V6.5a2.3 2.3 0 0 1 4.6 0M7.5 19v2M16.5 19v2' },
+  { id: 'mata', label: 'Regar las matas', tone: '#0b8f6d', d: 'M7.5 15h9L15 21H9zM12 15V9M12 10.5C12 6.5 9 5 5.5 5c0 4 3 5.5 6.5 5.5zM12 8.5C12 5 14.5 3.5 18 3.5c0 3.5-2.5 5-6 5z' },
+  { id: 'plancha', label: 'Planchar', tone: '#d0216a', d: 'M3 18.5c0-5.5 4.5-8 9.5-8H19l2.5 8zM9 10.5V6h9.5' },
 ];
 
 export const iconOf = (id: string): Icon => ICONS.find((icon) => icon.id === id) ?? ICONS[0]!;
@@ -46,6 +55,7 @@ const FIRST = {
   in: ['dinero', 'maletin', 'regalo', 'casa', 'moto', 'estrella', 'tarjeta'],
   event: ['corazon', 'cena', 'cine', 'torta', 'regalo', 'avion', 'diente'],
   bill: ['casa', 'luz', 'agua', 'gas', 'internet', 'celular', 'tv'],
+  chore: ['olla', 'platos', 'basura', 'lavadora', 'escoba', 'cama', 'bano', 'mata', 'plancha', 'mascota'],
 };
 export type IconSet = keyof typeof FIRST;
 export const iconsFor = (set: IconSet): Icon[] => [...FIRST[set].map(iconOf), ...ICONS.filter((icon) => !FIRST[set].includes(icon.id))];

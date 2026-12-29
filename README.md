@@ -8,7 +8,7 @@
   <img alt="iPhone, Android y computador" src="https://img.shields.io/badge/iPhone_·_Android_·_computador-ff6148?style=for-the-badge">
 </p>
 
-**Quenido** es una app para parejas que comparten casa, planes y cuentas. Cada uno tiene su pajarito, los dos comparten un nido, y ahí adentro vive todo: cuánto queda para el mes, qué vence esta semana, cuándo es la próxima cita y una notica para alegrar el día.
+**Quenido** es una app para parejas que comparten casa, planes y cuentas. Cada uno tiene su pajarito, los dos comparten un nido, y ahí adentro vive todo: cuánto queda para el mes, qué falta en la nevera, a quién le toca cocinar, cuándo es la próxima cita y una notica para alegrar el día.
 
 ## 🪺 Qué hay en el nido
 
@@ -16,13 +16,17 @@
 | --- | --- |
 | 💰 **Dinero** | Un fondo del hogar para los dos y un espacio privado para cada uno. Pagos del mes, ingresos extra e historial. |
 | ⚖️ **Reparto** | Mitad y mitad, según lo que gana cada quien o como lo acuerden. Con ingreso mensual o por quincenas. |
+| 🛒 **Mercado** | Una lista para los dos, ordenada por pasillos, y cuánto llevan gastado en el mes. |
+| 🧹 **Oficios** | Quién cocina, quién lava y quién saca la basura. Los turnos se reparten solos y se pueden cambiar con un toque. |
+| 🔥 **Racha y nido** | Cada día que entran los dos, la racha sube. Con ella, los pagos a tiempo y las metas ganan adornos para su nido. |
+| 📖 **Resumen del mes** | Cada mes, en qué se les fue la plata, cómo les fue frente al anterior y cuánto ahorraron, contado con dibujitos. |
 | 📅 **Fechas** | Calendario con citas, cumpleaños, aniversario, pagos y día de pago. |
 | 🥚 **Metas** | Huevitos que crecen con cada aporte y dicen cuánto poner al mes para llegar. |
 | 💌 **Noticas** | Mensajes que se despegan al terminar el día. Las favoritas se quedan. |
-| 🔔 **Avisos** | Antes de cada pago, cita y fecha especial. Nunca muestran cifras en la pantalla bloqueada. |
+| 🔔 **Avisos** | Antes de cada pago, cita y fecha especial, cuando te toca un oficio, cuando te dejan una notica y cuando la racha se va a apagar. En la pantalla bloqueada nunca se ven cifras ni lo que dice la notica. |
 
 <p align="center">
-  <img src="docs/pantallas.png" alt="Pantallas de bienvenida, dinero, fechas y noticas" width="100%">
+  <img src="docs/pantallas.png" alt="Pantallas de dinero, mercado, oficios, resumen del mes, fechas, metas, noticas y nuestro nido" width="100%">
 </p>
 
 ## 📲 Instálala
@@ -40,23 +44,29 @@ No está en las tiendas: se instala desde el navegador en menos de un minuto y q
 1. Abre **[quenido.pages.dev](https://quenido.pages.dev)** en Chrome.
 2. Toca el menú **⋮** y luego **Agregar a la pantalla principal** o **Instalar app**.
 
-**En el computador** se usa directo en [quenido.pages.dev](https://quenido.pages.dev).
+**En el computador** se usa directo en [quenido.pages.dev](https://quenido.pages.dev), con la misma cuenta. No hay que instalar nada.
+
+<p align="center">
+  <img src="docs/computador.png" alt="Quenido en el computador y en el celular" width="100%">
+</p>
 
 ## 🐣 Primeros pasos
 
 1. **Crea tu cuenta.** Te llega un código de 6 números al correo; si no lo ves, mira en spam.
 2. **Ponle nombre y color a tu pajarito.**
 3. **Invita a tu pareja** con el código del nido. Sirve una sola vez y vence en 24 horas.
-4. **Armen el fondo del hogar:** cuánto dejan para la casa y cómo se lo reparten.
+4. **Armen el fondo del hogar:** cuánto dejan para la casa y cómo se reparten lo que sobra. Es opcional: sin fondo, cada quien lleva lo suyo.
 5. **Activen los avisos**, cada uno en su celular.
 
 ## 💬 Preguntas
 
-**¿Mi pareja ve todo?** Ve lo del hogar, las fechas, las metas, las noticas y tu ingreso mensual, porque con él se calcula el reparto. Tus gastos y pagos personales no. De tu cumpleaños ve el día y el mes, nunca el año.
+**¿Mi pareja ve todo?** Ve lo del hogar, el mercado, los oficios, las fechas, las metas y las noticas. También tu ingreso mensual, porque con él se calcula el reparto, y si entraste hoy, por la racha. Tus otros gastos y pagos personales no. De tu cumpleaños ve el día y el mes, nunca el año.
+
+**¿Se apaga la racha si un día no entramos?** No de una: tienen 2 descansos al mes. Y aunque se apague, los adornos que ganaron se quedan.
 
 **¿Quién la puede usar?** Personas de 18 años o más. Es gratis.
 
-**¿Funciona sin internet?** No, necesita conexión para que los dos vean lo mismo.
+**¿Funciona sin internet?** Abre y muestra lo último que viste, pero para anotar algo necesita conexión.
 
 **¿Cómo se actualiza?** Sola, al volver a abrirla.
 
@@ -69,12 +79,13 @@ No está en las tiendas: se instala desde el navegador en menos de un minuto y q
 ## 🔒 Seguridad
 
 - **Cada nido es privado.** Los permisos viven en la base de datos, fila por fila: aunque alguien modifique la app, solo puede ver su propio nido.
-- **Lo mío es mío.** La pareja no ve los movimientos ni los pagos personales.
+- **Lo mío es mío.** La pareja no ve los movimientos ni los pagos personales, salvo las compras del mercado.
+- **Lo que queda en tu celular.** Una copia de lo último que viste, para abrir rápido. Se borra al cerrar sesión, y si pasan 7 días sin entrar ya no se muestra.
 - **Con límites.** Hay topes de solicitudes, de códigos equivocados y de filas por nido.
 - **Sin robots.** Crear una cuenta, entrar o pedir un código exige una prueba de Cloudflare Turnstile, que casi nunca pide tocar nada. La revisa el servidor.
 - **Avisos cifrados.** Van cerrados con la llave de cada celular, según el estándar RFC 8291.
 - **Sin anuncios ni rastreadores.** La página solo corre su propio código y el control contra robots de Cloudflare, y solo habla con el servidor de Quenido y con ese control.
-- **Los ataques son pruebas.** Más de 170 pruebas automáticas; varias intentan leer nidos ajenos, aceptar permisos por otra persona, adivinar códigos y colar datos falsos.
+- **Los ataques son pruebas.** Más de 300 pruebas automáticas; varias intentan leer nidos ajenos, aceptar permisos por otra persona, adivinar códigos y colar datos falsos.
 - **Con tu permiso.** Al crear la cuenta aceptas la [política de privacidad](https://quenido.pages.dev/privacy): qué se guarda, para qué, qué ve tu pareja y cómo borrarlo.
 
 Los datos se guardan en Supabase, en Estados Unidos. Como en casi cualquier app, quien administra el servidor podría consultarlos: no guardes aquí contraseñas ni números de cuentas o tarjetas.
@@ -100,7 +111,7 @@ flowchart LR
 
 | Capa | Carpeta | Qué hace |
 | --- | --- | --- |
-| Dominio | `src/domain` | Dinero, reparto, fechas, metas, noticas y contraseñas. No depende de nadie. |
+| Dominio | `src/domain` | Dinero, reparto, mercado, oficios, racha, fechas, metas, noticas y contraseñas. No depende de nadie. |
 | Aplicación | `src/application` | Qué puede hacer una persona y con qué límites. |
 | Infraestructura | `src/infrastructure` | Supabase, almacenamiento seguro y avisos. |
 | Presentación | `src/presentation`, `src/app` | Pantallas, dibujos y textos. |
@@ -122,6 +133,8 @@ sequenceDiagram
   S->>A: Lo manda cifrado
   A->>T: Lo entrega sin poder leerlo
 ```
+
+Los de las noticas, los oficios y la racha los arma el servidor en el momento, para que lleguen aunque no hayas abierto la app ese día.
 
 ## © Derechos
 

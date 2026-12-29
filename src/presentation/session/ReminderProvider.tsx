@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import type { AlertPermission } from '../../application/ports';
 import type { ReminderSettings, WrittenReminder } from '../../application/reminders/reminderService';
 import type { ReminderGroup } from '../../domain/reminders/reminders';
@@ -11,8 +11,8 @@ import { useSession } from './SessionProvider';
 type Known = { userId: string; permission: AlertPermission; settings: ReminderSettings };
 type Reminders = { known: Known | null; next: WrittenReminder | null; change: (changes: Partial<ReminderSettings>) => void; enable: () => Promise<Result | null>; test: () => Promise<Result> };
 
-const TABS = { bills: '/money', dates: '/dates', goals: '/goals' } as const;
-const Context = createContext<Reminders | null>(null);
+const TABS = { bills: '/money', dates: '/dates', goals: '/goals', notes: '/notes', chores: '/chores', streak: '/nest' } as const;
+const WEB = Platform.OS === 'web', Context = createContext<Reminders | null>(null);
 
 export function useReminders(): Reminders {
   const reminders = useContext(Context);
@@ -21,7 +21,7 @@ export function useReminders(): Reminders {
 }
 
 export function ReminderProvider({ children }: { children: ReactNode }) {
-  const { services: { reminders }, phase, userId, home } = useSession(), router = useRouter();
+  const { services: { reminders }, phase, userId, home, origin, refresh } = useSession(), router = useRouter();
   const [found, setFound] = useState<Known | null>(null), [tapped, setTapped] = useState<{ group: ReminderGroup } | null>(null), visited = useRef(tapped);
   const known = userId && found?.userId === userId ? found : null;
 
@@ -36,16 +36,17 @@ export function ReminderProvider({ children }: { children: ReactNode }) {
     return () => { live = false; watcher.remove(); };
   }, [reminders, userId]);
 
-  const list = useMemo(() => (home && known?.permission === 'granted' ? reminders.plan(home, known.settings).map((reminder): WrittenReminder => ({ ...reminder, ...reminderText(reminder) })) : null), [reminders, home, known]);
-  useEffect(() => { if (list) void reminders.sync(list); }, [reminders, list]);
+  const list = useMemo(() => (home && origin === 'server' && known?.permission === 'granted' ? reminders.plan(home, known.settings).map((reminder): WrittenReminder => ({ ...reminder, ...reminderText(reminder) })) : null), [reminders, home, origin, known]);
+  useEffect(() => { if (list && known) void reminders.sync(list, known.settings); }, [reminders, list, known]);
   useEffect(() => { if (phase === 'guest') void reminders.clear(); }, [reminders, phase]);
 
   useEffect(() => reminders.watch((group) => setTapped({ group })), [reminders]);
   useEffect(() => {
     if (!tapped || phase !== 'home' || visited.current === tapped) return;
     visited.current = tapped;
+    if (['notes', 'chores', 'streak'].includes(tapped.group)) void refresh();
     router.dismissTo(TABS[tapped.group]);
-  }, [tapped, phase, router]);
+  }, [tapped, phase, router, refresh]);
 
   const change = useCallback((changes: Partial<ReminderSettings>) => {
     if (!known) return;
@@ -59,6 +60,6 @@ export function ReminderProvider({ children }: { children: ReactNode }) {
     return tried;
   }, [reminders]);
 
-  const value = useMemo(() => ({ known, next: list?.[0] ?? null, change, enable, test: reminders.test }), [known, list, change, enable, reminders]);
+  const value = useMemo(() => ({ known, next: list?.find(({ group }) => WEB || group !== 'chores') ?? null, change, enable, test: reminders.test }), [known, list, change, enable, reminders]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { addDays, birthText, isoDate, monthGrid, monthName, monthTitle, parts, shiftMonth, weekday, type IsoDate } from '../../domain/calendar/dates';
+import { addDays, birthText, isoDate, monthGrid, monthName, monthTitle, parts, shiftMonth, weekday, weekdayName, type IsoDate } from '../../domain/calendar/dates';
 import { LAST_DAY } from '../../domain/calendar/events';
 import { fromClock, toClock } from '../../domain/calendar/time';
 import type { FieldName } from '../../domain/shared/result';
@@ -8,8 +8,10 @@ import { Svg } from 'react-native-svg';
 import { BirdIcon } from '../art/Bird';
 import { Heart } from '../art/Scene';
 import { fullDate, hourText } from '../copy/calendar';
+import { DAY_SETS } from '../copy/chores';
 import { nearDate } from '../copy/money';
 import { color, plumes, type Plume } from '../theme/theme';
+import { onSpace } from './fields';
 import { FieldIssue, useField, wrongBox } from './form';
 import { BACK, Button, Glyph, Label, NEXT, Pills, Segment, Text, input } from './ui';
 
@@ -113,18 +115,36 @@ export function EventDayField({ value, now, busy, plume, onChange }: EventDayPro
 }
 
 const MINUTES: [string, string][] = [['0', ':00'], ['15', ':15'], ['30', ':30'], ['45', ':45']];
-export function TimeField({ value, plume, onChange }: { value: string | null; plume: Plume; onChange: (time: string | null) => void }) {
+type TimeProps = { label?: string; none?: string; value: string | null; plume: Plume; onChange: (time: string | null) => void };
+export function TimeField({ label = 'Hora', none = 'Todo el día', value, plume, onChange }: TimeProps) {
   const [open, setOpen] = useState(false), { touch } = useField('startsAt'), clock = toClock(value ?? '19:00');
   const set = (part: Partial<typeof clock>) => { onChange(fromClock({ ...clock, ...part })); touch(); };
   return (
-    <Flap label="Hora" name="startsAt" glyph={CLOCK} text={value ? hourText(value) : 'Todo el día'} open={open} onToggle={() => setOpen(!open)}>
+    <Flap label={label} name="startsAt" glyph={CLOCK} text={value ? hourText(value) : none} open={open} onToggle={() => setOpen(!open)}>
       <Perch plume={plume}>
         <View style={[styles.grid, { marginTop: 0 }]}>{Array.from({ length: 12 }, (_, i) => <View key={i} style={styles.hour}><Oval label={String(i + 1)} on={value !== null && clock.hour === i + 1} onPress={() => set({ hour: i + 1 })} /></View>)}</View>
         <View style={{ marginVertical: 10 }}><Segment back={color.blush} options={[['am', 'a. m.'], ['pm', 'p. m.']]} value={clock.late ? 'pm' : 'am'} onPick={(half) => set({ late: half === 'pm' })} /></View>
         <View style={styles.minutes}><Pills options={MINUTES} value={value === null ? '' : String(clock.minute)} onPick={(minute) => set({ minute: Number(minute) })} /></View>
-        <Button label="Todo el día" look="ghost" height={44} style={{ marginTop: 8 }} onPress={() => { onChange(null); touch(); setOpen(false); }} />
+        <Button label={none} look="ghost" height={44} style={{ marginTop: 8 }} onPress={() => { onChange(null); touch(); setOpen(false); }} />
       </Perch>
     </Flap>
+  );
+}
+
+export function WeekField({ label, value, onChange }: { label: string; value: number[]; onChange: (days: number[]) => void }) {
+  const { box, wrong, issue, touch } = useField('days'), pick = (days: number[]) => { onChange([...days].sort((a, b) => a - b)); touch(); };
+  return (
+    <View ref={box} collapsable={false}>
+      <Label>{label}</Label>
+      <View style={styles.toggles}>
+        {WEEK.map((letter, day) => {
+          const on = value.includes(day), flip = () => pick(on ? value.filter((one) => one !== day) : [...value, day]);
+          return <Pressable key={day} role="checkbox" aria-checked={on} accessibilityLabel={weekdayName(day)} onPress={flip} {...onSpace(flip)} style={[styles.toggle, wrong && wrongBox, on && styles.lit]}><Text weight="semibold" tone={on ? color.white : color.ink}>{letter}</Text></Pressable>;
+        })}
+      </View>
+      <FieldIssue>{issue}</FieldIssue>
+      <View style={{ marginTop: 8 }}><Pills options={DAY_SETS} value={value.join()} onPick={(set) => pick(set.split(',').map(Number))} /></View>
+    </View>
   );
 }
 
@@ -141,6 +161,9 @@ export function DayField({ label, name, value, onChange }: { label: string; name
 }
 
 const styles = StyleSheet.create({
+  toggles: { flexDirection: 'row', gap: 6 },
+  toggle: { flex: 1, height: 46, borderWidth: 2, borderColor: color.white, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: color.white },
+  lit: { borderColor: color.blue, backgroundColor: color.blue },
   flap: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12 },
   panel: { padding: 10, borderRadius: 28, backgroundColor: color.white },
   bird: { position: 'absolute', right: 26, top: -42 },

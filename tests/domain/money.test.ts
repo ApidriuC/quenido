@@ -8,7 +8,7 @@ import { checkPlan, type Member } from '../../src/domain/nest/nest';
 
 const plan: MonthPlan = { homeAmount: 3_000_000, savingAmount: 1_500_000, splitMode: 'half', splitPercent: 50 };
 const incomes = { 1: 3_600_000, 2: 2_400_000 };
-const move = (over: Partial<Movement>): Movement => ({ id: 'm', ownerId: 'ana', name: 'x', icon: 'gym', amount: 50_000, flow: 'out', source: 'shared', movedOn: '2026-12-28', billId: null, dueOn: null, goalId: null, household: false, toGoal: false, ...over });
+const move = (over: Partial<Movement>): Movement => ({ id: 'm', ownerId: 'ana', name: 'x', icon: 'gym', amount: 50_000, flow: 'out', source: 'shared', movedOn: '2026-12-28', billId: null, dueOn: null, goalId: null, household: false, toGoal: false, things: null, ...over });
 const book = (movements: Movement[] = [], over: Partial<Ledger> = {}): Ledger => ({ bills: [], movements, start: NO_START, put: {}, ...over });
 
 describe('reparto', () => {
@@ -33,6 +33,15 @@ describe('reparto', () => {
     const empty = { ...plan, homeAmount: 0, savingAmount: 0 };
     expect(splitMonth(empty, { 1: 100, 2: null }).share).toEqual({ 1: 100, 2: 0 });
     expect(splitMonth(empty, { 1: null, 2: 100 }).share).toEqual({ 1: 0, 2: 100 });
+  });
+
+  it('sin fondo cada quien se queda con su ingreso, en cualquier modo', () => {
+    for (const splitMode of ['half', 'proportional', 'custom'] as const) {
+      const empty = { ...plan, homeAmount: 0, savingAmount: 0, splitMode, splitPercent: 10 };
+      expect(splitMonth(empty, incomes)).toMatchObject({ leftover: 6_000_000, missing: 0, percent: { 1: 60, 2: 40 }, share: incomes });
+      expect(splitMonth(empty, { 1: 3_600_000, 2: 0 }).share).toEqual({ 1: 3_600_000, 2: 0 });
+    }
+    expect(splitMonth({ ...plan, homeAmount: 0 }, incomes).share).toEqual({ 1: 2_250_000, 2: 2_250_000 });
   });
 
   it('no acepta valores imposibles', () => {
@@ -116,6 +125,13 @@ describe('resumen del mes', () => {
   it('un pago del hogar que hizo la pareja de lo suyo no toca mi saldo', () => {
     const hers = move({ billId: 'luz', dueOn: '2026-12-30', source: 'own', ownerId: 'beto', household: true });
     expect(overview(nest, book([hers], { bills }), '2026-12-28')).toMatchObject({ purses: { shared: { left: 3_000_000, due: 1_400_000 }, own: { left: 750_000 } } });
+  });
+
+  it('sin fondo se puede llevar la plata propia sola', () => {
+    const list = [move({ source: 'own', amount: 200_000 }), move({ source: 'own', flow: 'in', amount: 50_000 }), move({ source: 'own', ownerId: 'beto', amount: 999_999 })];
+    const { purses } = overview({ ...nest, plan: { ...plan, homeAmount: 0, savingAmount: 0 } }, book(list), '2026-12-28');
+    expect(purses.own).toMatchObject({ base: nest.me.income, left: nest.me.income - 150_000 });
+    expect(purses.shared).toMatchObject({ base: 0, left: 0 });
   });
 
   it('sola en el nido recibe todo, sin importar qué puesto le quedó', () => {

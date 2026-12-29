@@ -4,7 +4,8 @@ import { View } from 'react-native';
 import { cleanPhone, formatPhone } from '../../domain/account/credentials';
 import { checkProfile, payEach, twicePaid } from '../../domain/nest/nest';
 import { formatMoney, parseMoney } from '../../domain/money/money';
-import { BirdIcon } from '../art/Bird';
+import { Bird, BirdIcon } from '../art/Bird';
+import { Scene } from '../art/Scene';
 import { BirthField, DayField } from '../components/calendar';
 import { ColorPicker, Field } from '../components/fields';
 import { FormScreen } from '../components/layout';
@@ -22,7 +23,9 @@ export function EditProfileScreen() {
   const swap = () => { setOther(form.paydays); change({ paydays: other.length ? other : twice ? form.paydays.slice(-1) : twicePaid(form.paydays) }); };
   const submit = () => run(async () => { const saved = await services.nest.saveProfile(userId, form); return saved.ok ? refresh() : saved; }, () => router.back());
   return (
-    <FormScreen form={action} onBack={() => router.back()} gap={12}>
+    <FormScreen form={action} onBack={() => router.back()} gap={12} aside={
+      <Scene height={420} nestY={290} scale={1.1} sun={[320, 70]} label={`${me.bird.name} en su nido`}><Bird x={195} y={236} plume={plumes[form.birdColor]} /></Scene>
+    }>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><Title>Mis datos</Title><BirdIcon plume={plumes[form.birdColor]} size={88} /></View>
       <ColorPicker value={form.birdColor} onPick={(birdColor) => change({ birdColor })} />
       <Field label="Nombre de mi pajarito" name="birdName" value={form.birdName} onChangeText={(birdName) => change({ birdName })} maxLength={24} autoComplete="off" />

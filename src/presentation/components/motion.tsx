@@ -40,6 +40,18 @@ export function useGlide(target: number) {
   return place;
 }
 
+// «there» sigue en verdadero mientras lo que se cierra termina de salir.
+export function useCurtain(open: boolean) {
+  const still = useStill(), [up] = useState(() => new Animated.Value(0)), [there, setThere] = useState(false);
+  if (open && !there) setThere(true);
+  useEffect(() => {
+    const move = Animated.timing(up, { ...GLIDE, toValue: open ? 1 : 0, duration: still ? 0 : open ? 320 : 200, useNativeDriver: NATIVE });
+    move.start(({ finished }) => { if (finished && !open) setThere(false); });
+    return () => move.stop();
+  }, [open, still, up]);
+  return { up, there };
+}
+
 export function useLoop(duration: number, stopped = false) {
   const [time] = useState(() => new Animated.Value(0));
   useEffect(() => {
@@ -62,12 +74,12 @@ export function Thumb({ place, index, count, gap = 0, box, style }: ThumbProps) 
   );
 }
 
-type EnterProps = { x?: number; y?: number; still?: boolean; style?: StyleProp<ViewStyle>; children: ReactNode };
-export function Enter({ x = 0, y = 0, still = false, style, children }: EnterProps) {
+type EnterProps = { x?: number; y?: number; zoom?: number; delay?: number; lasts?: number; still?: boolean; style?: StyleProp<ViewStyle>; children: ReactNode };
+export function Enter({ x = 0, y = 0, zoom = 1, delay = 0, lasts = GLIDE.duration, still = false, style, children }: EnterProps) {
   const calm = useStill() || still, [shown] = useState(() => new Animated.Value(calm ? 1 : 0));
-  useEffect(() => { Animated.timing(shown, { ...GLIDE, toValue: 1, useNativeDriver: NATIVE }).start(); }, [shown]);
-  const from = (distance: number) => shown.interpolate({ inputRange: [0, 1], outputRange: [distance, 0] });
-  return <Animated.View style={[style, { opacity: shown, transform: [{ translateX: from(x) }, { translateY: from(y) }] }]}>{children}</Animated.View>;
+  useEffect(() => { Animated.timing(shown, { ...GLIDE, duration: lasts, delay, toValue: 1, useNativeDriver: NATIVE }).start(); }, [shown, lasts, delay]);
+  const from = (start: number, end = 0) => shown.interpolate({ inputRange: [0, 1], outputRange: [start, end] });
+  return <Animated.View style={[style, { opacity: shown, transform: [{ translateX: from(x) }, { translateY: from(y) }, { scale: from(zoom, 1) }] }]}>{children}</Animated.View>;
 }
 
 // Al cambiar «at», lo nuevo entra desde el lado hacia el que se avanzó. La primera vez aparece quieto.

@@ -89,7 +89,7 @@ describe('lo que sobra pasa al otro mes', () => {
     const random = (top: number) => { seed = (seed * 48271) % 2147483647; return seed % top; };
     for (let round = 0; round < 40; round++) {
       const incomes = { 1: random(4) ? random(9_999_999) : 0, 2: random(4) ? random(9_999_999) : 0 };
-      const next: MonthPlan = { homeAmount: random(6_000_000), savingAmount: random(2_000_000), splitMode: (['half', 'proportional', 'custom'] as SplitMode[])[random(3)]!, splitPercent: random(101) };
+      const next: MonthPlan = { homeAmount: random(3) ? random(6_000_000) : 0, savingAmount: random(3) ? random(2_000_000) : 0, splitMode: (['half', 'proportional', 'custom'] as SplitMode[])[random(3)]!, splitPercent: random(101) };
       await base.db.query('update public.members set income = case seat when 1 then $1::bigint else $2::bigint end', [incomes[1], incomes[2]]);
       await base.db.query('update public.nests set home_amount = $1, saving_amount = $2, split_mode = $3, split_percent = $4', [next.homeAmount, next.savingAmount, next.splitMode, next.splitPercent]);
       const { rows } = await base.db.query<{ seat: 1 | 2; amount: number }>('select m.seat, b.amount from private.budgets b join public.members m using (user_id) where m.user_id in ($1, $2) order by m.seat', [ana!.id, beto!.id]);
@@ -109,6 +109,16 @@ describe('lo que sobra pasa al otro mes', () => {
     await base.as(beto, 'select leave_nest()');
     expect(await totals(ana, now)).toMatchObject({ shared: 3_250_000, own: 2_000_000 });
     expect(await totals(beto, now)).toMatchObject({ shared: 0, saving: 0, own: 480_000 });
+  });
+
+  it('sin fondo a cada quien le pasa solo lo suyo', async () => {
+    const now = await thisMonth();
+    await pair();
+    await base.as(ana, 'update members set income = 3000000'); await base.as(beto, 'update members set income = 1000000');
+    await since(1);
+    await move(ana, shift(now, -1), 400_000, { source: 'own' });
+    expect(await totals(ana, now)).toMatchObject({ shared: 0, saving: 0, own: 2_600_000 });
+    expect(await totals(beto, now)).toMatchObject({ shared: 0, saving: 0, own: 1_000_000 });
   });
 
   it('nadie ve cuánto le quedó a la pareja ni lo de otro nido', async () => {

@@ -3,7 +3,7 @@ import { openDatabase, type Database, type Who } from './database';
 
 let base: Database, ana: Who, beto: Who, spy: Who;
 
-const TABLES = ['nests', 'members', 'profiles', 'bills', 'movements', 'events', 'goals', 'notes'];
+const TABLES = ['nests', 'members', 'profiles', 'bills', 'movements', 'events', 'goals', 'notes', 'market_items', 'chores'];
 const count = async (who: Who, table: string) => Number((await base.as<{ n: number }>(who, `select count(*) as n from ${table}`)).rows[0]!.n);
 const invite = async (who: Who) => (await base.as<{ code: string }>(who, 'select * from create_invite()', [], { method: 'POST' })).rows[0]!.code;
 const join = async (who: Who, code: string) => {
@@ -50,7 +50,7 @@ describe('alguien con cuenta que quiere ver el nido de otros', () => {
 
   it('solo ve su propia fila en cada tabla', async () => {
     const seen = Object.fromEntries(await Promise.all(TABLES.map(async (t) => [t, await count(spy, t)])));
-    expect(seen).toEqual({ nests: 1, members: 1, profiles: 1, bills: 0, movements: 0, events: 0, goals: 0, notes: 0 });
+    expect(seen).toEqual({ nests: 1, members: 1, profiles: 1, bills: 0, movements: 0, events: 0, goals: 0, notes: 0, market_items: 0, chores: 0 });
   });
 
   it('no puede cambiar ni borrar lo ajeno', async () => {

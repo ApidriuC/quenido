@@ -7,7 +7,7 @@ export const consentText = `Soy mayor de ${ADULT_AGE} años y permito que Quenid
 
 export const privacySummary = [
   'Guardamos tu nombre, correo, cumpleaños y lo que anotes en la app, solo para que funcione.',
-  'Tu pareja ve lo del hogar, las fechas, las metas, las noticas y tu ingreso mensual. Tus gastos y pagos propios, no.',
+  'Tu pareja ve lo del hogar, el mercado, los oficios, las fechas, las metas, las noticas, tu ingreso mensual y si entraste hoy. Tus gastos y pagos propios, no.',
   'Los datos se guardan en Estados Unidos. No los vendemos ni hay anuncios.',
   'Puedes corregirlos o borrar tu cuenta cuando quieras, desde tu perfil.',
 ];
@@ -22,14 +22,15 @@ export function privacySections({ name, city, address, email, phone }: Owner): P
       `Fecha de nacimiento: para confirmar que tienes ${ADULT_AGE} años o más y poner tu cumpleaños en el calendario de los dos.`,
       'Celular: es opcional. Solo aparece en tu perfil y tu pareja no lo ve.',
       'Ingreso, gastos, pagos y metas: para hacer las cuentas del hogar y las tuyas.',
-      'Fechas y noticas: para compartirlas con tu pareja.',
+      'Fechas, noticas, oficios y lista de mercado: para compartirlos con tu pareja.',
+      'El último día que abriste la app: para llevar la racha de los dos.',
       'Avisos, si los activas: la dirección técnica de tu celular, para enviártelos a su hora.',
       'Dirección de internet e intentos de entrada: para frenar robots y abusos.',
       'No vendemos tus datos, no hay anuncios y no los usamos para nada más.',
     ] },
     { title: 'Qué ve tu pareja', lines: [
-      'Ve lo del hogar, las fechas, las metas, las noticas, tu ingreso mensual y el día y el mes de tu cumpleaños.',
-      'No ve tus gastos ni tus pagos propios, tu correo, tu celular ni el año en que naciste.',
+      'Ve lo del hogar, el mercado aunque lo pagues con lo tuyo, los oficios, las fechas, las metas, las noticas, tu ingreso mensual, si entraste hoy a la app y el día y el mes de tu cumpleaños.',
+      'No ve tus otros gastos ni tus pagos propios, tu correo, tu celular ni el año en que naciste.',
     ] },
     { title: 'Quién más los maneja', lines: [
       'Supabase guarda la base de datos, en Estados Unidos.',
@@ -53,6 +54,7 @@ export function privacySections({ name, city, address, email, phone }: Owner): P
     { title: 'Cuánto tiempo los guardamos', lines: [
       'Mientras tengas tu cuenta. Al borrarla se borra lo tuyo, y lo que registraron juntos se queda con tu pareja.',
       'Las noticas que no son favoritas se borran al terminar el día. Las cuentas que nadie confirma, a los 7 días.',
+      'En tu celular queda una copia de lo último que viste, para abrir rápido y sin internet. Se borra al cerrar sesión, y si pasan 7 días sin entrar ya no se muestra.',
       'Los proveedores pueden conservar un tiempo sus propios registros técnicos, como el de los correos enviados.',
     ] },
     { title: 'Menores de edad', lines: [`Quenido es solo para personas de ${ADULT_AGE} años o más.`] },

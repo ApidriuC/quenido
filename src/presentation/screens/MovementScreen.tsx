@@ -5,6 +5,7 @@ import { checkMovement } from '../../domain/money/forms';
 import { toDraft, type Movement, type MovementDraft } from '../../domain/money/ledger';
 import { formatMoney } from '../../domain/money/money';
 import { leftAfter } from '../../domain/money/overview';
+import { hasFund } from '../../domain/money/split';
 import { iconOf } from '../art/icons';
 import { DateField } from '../components/calendar';
 import { Field } from '../components/fields';
@@ -21,9 +22,9 @@ import { plumes } from '../theme/theme';
 const FIRST_ICON = { in: 'dinero', out: { shared: 'mercado', own: 'cena' } } as const;
 
 export function MovementScreen() {
-  const { id, flow, source } = useLocalSearchParams<{ id?: string; flow?: string; source?: string }>(), found = useMovement(id), [old] = useState(found);
+  const { id, flow, source } = useLocalSearchParams<{ id?: string; flow?: string; source?: string }>(), { nest } = useMoney(), found = useMovement(id), [old] = useState(found);
   if (id && !old) return <Sheet title="Movimiento"><Text>Eso ya no está. Quizás tu pareja lo quitó.</Text></Sheet>;
-  return <MovementForm old={old} flow={flow === 'in' ? 'in' : 'out'} source={source === 'own' ? 'own' : 'shared'} />;
+  return <MovementForm old={old} flow={flow === 'in' ? 'in' : 'out'} source={source === 'own' || (source !== 'shared' && !hasFund(nest.plan)) ? 'own' : 'shared'} />;
 }
 
 function MovementForm({ old, flow, source }: { old: Movement | null; flow: 'in' | 'out'; source: 'shared' | 'own' }) {

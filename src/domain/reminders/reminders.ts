@@ -3,19 +3,23 @@ import { addDays, daysInMonth, isoDate, parts, shiftMonth, type IsoDate } from '
 import type { NestEvent } from '../calendar/events';
 import { occurrences, type Recurring } from '../calendar/recurrence';
 import { hoursBefore, type Moment } from '../calendar/time';
+import { myPending, todayJobs, type Chore } from '../chores/chores';
 import { suggestedNow, type Goal } from '../goals/goals';
 import { unpaidDues, type Ledger } from '../money/ledger';
 import type { Nest } from '../nest/nest';
 
-export const REMINDER_GROUPS = ['bills', 'dates', 'goals'] as const;
+export const REMINDER_GROUPS = ['bills', 'dates', 'goals', 'notes', 'chores', 'streak'] as const;
 export type ReminderGroup = (typeof REMINDER_GROUPS)[number];
 export type ReminderChoices = Record<ReminderGroup, boolean>;
+// Estos los crea el servidor. El celular solo guarda si los quiere.
+export type LiveChoices = Pick<ReminderChoices, 'notes' | 'chores' | 'streak'>;
 
 export type BillReminder = Moment & { group: 'bills'; daysLeft: number; personal: boolean; names: string[] };
 export type DateReminder = Moment & { group: 'dates'; about: 'plan' | 'special' | 'anniversary' | 'birthday'; lead: 'week' | 'day' | 'hours' | 'today'; title: string; startsAt: string | null };
 export type GoalReminder = Moment & { group: 'goals'; names: string[] };
-export type Reminder = BillReminder | DateReminder | GoalReminder;
-export type ReminderSource = { nest: Pick<Nest, 'partner'>; ledger: Pick<Ledger, 'bills' | 'movements' | 'put'>; events: NestEvent[]; goals: Goal[] };
+export type ChoreReminder = Moment & { group: 'chores'; names: string[] };
+export type Reminder = BillReminder | DateReminder | GoalReminder | ChoreReminder;
+export type ReminderSource = { nest: Pick<Nest, 'me' | 'partner'>; ledger: Pick<Ledger, 'bills' | 'movements' | 'put'>; events: NestEvent[]; goals: Goal[]; chores: Chore[] };
 
 const MORNING = '08:00', BILL_DAYS = [3, 0, -1], WEEK = 7, GOAL_DAYS = 3, DAYS_AHEAD = 120;
 // El iPhone guarda máximo 64 avisos por app y descarta los demás.
@@ -61,6 +65,18 @@ function goalReminders({ ledger: { put }, goals }: ReminderSource, from: IsoDate
   });
 }
 
+function choreReminders({ nest, chores }: ReminderSource, from: IsoDate): ChoreReminder[] {
+  return Array.from({ length: WEEK }, (_, i) => addDays(from, i)).flatMap((date) => {
+    const found = new Map<string, ChoreReminder>();
+    for (const { chore: { name, startsAt } } of myPending(todayJobs(chores, date, nest))) {
+      if (!startsAt) continue;
+      const same = found.get(startsAt);
+      if (same) same.names.push(name); else found.set(startsAt, { group: 'chores', date, time: startsAt, names: [name] });
+    }
+    return [...found.values()];
+  });
+}
+
 export function remindersFor(source: ReminderSource, choices: ReminderChoices, now: Moment): Reminder[] {
   const until = addDays(now.date, DAYS_AHEAD);
   const all: Reminder[] = [
@@ -68,5 +84,7 @@ export function remindersFor(source: ReminderSource, choices: ReminderChoices, n
     ...(choices.dates ? dateReminders(source, now.date, until) : []),
     ...(choices.goals ? goalReminders(source, now.date) : []),
   ];
-  return all.filter((reminder) => reminder.date <= until && order(reminder) > order(now)).sort((a, b) => order(a).localeCompare(order(b))).slice(0, MOST);
+  const ahead = (list: Reminder[]) => list.filter((reminder) => reminder.date <= until && order(reminder) > order(now)).sort((a, b) => order(a).localeCompare(order(b)));
+  // Los oficios no gastan cupo, porque el celular no los guarda.
+  return ahead([...ahead(all).slice(0, MOST), ...(choices.chores ? choreReminders(source, now.date) : [])]);
 }

@@ -3,14 +3,18 @@ import { Circle, G, Path } from 'react-native-svg';
 export const EGG_BLUE = { shell: '#cfe0ff', spots: '#3f7bff' };
 export const EGG_YELLOW = { shell: '#ffe99a', spots: '#ff8a75' };
 
-export function PeekingEgg({ x = 0, y = 0, flip = false, look }: { x?: number; y?: number; flip?: boolean; look: typeof EGG_BLUE }) {
+export function PeekingEgg({ x = 0, y = 0, flip = false, shut = false, look }: { x?: number; y?: number; flip?: boolean; shut?: boolean; look: typeof EGG_BLUE }) {
   return (
     <G transform={`translate(${x} ${y}) scale(${flip ? -1 : 1} 1)`}>
       <Path d="M0 -76C34 -76 56 -28 56 6C56 42 32 62 0 62C-32 62 -56 42 -56 6C-56 -28 -34 -76 0 -76Z" fill={look.shell} />
       <G fill={look.spots}><Circle cx={-16} cy={-50} r={7} /><Circle cx={14} cy={-56} r={5} /><Circle cx={-42} cy={8} r={6} /><Circle cx={30} cy={30} r={8} /></G>
       <Path d="M-36 -16L-25 -30L-12 -21L1 -34L14 -21L27 -30L39 -16L34 9L20 1L6 13L-8 3L-22 12L-33 4Z" fill="#2b0a20" />
-      <Circle cx={-7} cy={-9} r={10} fill="#fff" /><Circle cx={17} cy={-9} r={10} fill="#fff" />
-      <Circle cx={-3} cy={-8} r={5.5} fill="#2b0a20" /><Circle cx={21} cy={-8} r={5.5} fill="#2b0a20" />
+      {shut ? <Path d="M-15 -11Q-7 -2 1 -11M9 -11Q17 -2 25 -11" stroke="#fff" strokeWidth={4} strokeLinecap="round" fill="none" /> : (
+        <>
+          <Circle cx={-7} cy={-9} r={10} fill="#fff" /><Circle cx={17} cy={-9} r={10} fill="#fff" />
+          <Circle cx={-3} cy={-8} r={5.5} fill="#2b0a20" /><Circle cx={21} cy={-8} r={5.5} fill="#2b0a20" />
+        </>
+      )}
     </G>
   );
 }

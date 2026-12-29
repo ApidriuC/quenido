@@ -10,9 +10,11 @@ import { Portrait } from '../art/Meadow';
 import { Confirm } from '../components/Confirm';
 import { DeleteAccount } from '../components/DeleteAccount';
 import { InviteCard } from '../components/InviteCard';
+import { Columns } from '../components/layout';
 import { ReminderCard } from '../components/ReminderCards';
 import { FormScroll } from '../components/form';
 import { BACK, Button, Card, RoundButton, Text, TextButton } from '../components/ui';
+import { useSize } from '../components/useSize';
 import { useNest, useSession } from '../session/SessionProvider';
 import { useAction } from '../session/useAction';
 import { useWelcomePartner } from '../session/useWelcomePartner';
@@ -23,13 +25,12 @@ const Fact = ({ label, value }: { label: string; value: string }) => (
 );
 
 export function ProfileScreen() {
-  const router = useRouter(), { services, email, refresh } = useSession(), { me, partner, profile } = useNest(), { top, bottom } = useSafeAreaInsets();
+  const router = useRouter(), { services, email, refresh } = useSession(), { me, partner, profile } = useNest(), { top, bottom } = useSafeAreaInsets(), size = useSize();
   const [asking, setAsking] = useState(false), leaving = useAction(), plume = plumes[me.bird.color];
   useWelcomePartner();
   const leave = () => leaving.run(async () => { const left = await services.nest.leave(); return left.ok ? refresh() : left; }, () => setAsking(false));
-  return (
-    <FormScroll style={{ flex: 1, backgroundColor: color.pink }} contentContainerStyle={{ padding: 16, paddingTop: Math.max(top, 20) + 8, paddingBottom: bottom + 32 }}><View style={{ gap: 12 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><RoundButton label="Volver al inicio" d={BACK} onPress={() => router.back()} /><Text weight="bold" size={30} accessibilityRole="header">Mi perfil</Text></View>
+  const mine = (
+    <>
       <Card style={styles.bird}>
         <Portrait plume={plume} label={`${me.bird.name} en su paisaje`} />
         <View style={styles.name}>
@@ -43,6 +44,10 @@ export function ProfileScreen() {
         <Fact label="Edad" value={profile.birthDate ? `${ageOn(profile.birthDate, today())} años` : 'Sin poner'} /><Fact label="Cumpleaños" value={profile.birthDate ? birthText(profile.birthDate) : 'Sin poner'} />
         <Fact label="Ingreso mensual" value={me.income ? formatMoney(me.income) : 'Sin poner'} /><Fact label="Me pagan" value={profile.paydays.length ? `El ${profile.paydays.join(' y el ')} de cada mes` : 'Sin poner'} />
       </Card>
+    </>
+  );
+  const rest = (
+    <>
       {partner ? (
         <Card>
           <Text weight="bold" size={20} accessibilityRole="header">Mi pareja</Text>
@@ -61,11 +66,18 @@ export function ProfileScreen() {
       <Button label="Cerrar sesión" look="white" height={48} onPress={() => void services.account.signOut()} />
       <TextButton label="Privacidad" onPress={() => router.push('/privacy')} />
       <DeleteAccount />
+    </>
+  );
+  return (
+    <FormScroll style={{ flex: 1, backgroundColor: color.pink }} contentContainerStyle={{ padding: 16, paddingTop: Math.max(top, 20) + 8, paddingBottom: bottom + 32 }}><View style={[styles.column, size !== 'phone' && { maxWidth: size === 'desk' ? 1000 : 640 }]}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><RoundButton label="Volver al inicio" d={BACK} onPress={() => router.back()} /><Text weight="bold" size={30} accessibilityRole="header">Mi perfil</Text></View>
+      {size === 'desk' ? <Columns left={mine} right={rest} /> : <>{mine}{rest}</>}
     </View></FormScroll>
   );
 }
 
 const styles = StyleSheet.create({
+  column: { width: '100%', alignSelf: 'center', gap: 12 },
   bird: { padding: 0, overflow: 'hidden' },
   name: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 14, paddingLeft: 20, paddingRight: 14 },
   fact: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16, minHeight: 40 },

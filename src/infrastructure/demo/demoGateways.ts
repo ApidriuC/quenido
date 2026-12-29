@@ -1,8 +1,9 @@
-import type { AuthEvent, AuthGateway, CalendarGateway, GoalGateway, MoneyGateway, NestGateway, NoteGateway } from '../../application/ports';
+import type { AuthEvent, AuthGateway, CalendarGateway, ChoreGateway, GoalGateway, MarketGateway, MoneyGateway, NestGateway, NoteGateway, StreakGateway } from '../../application/ports';
 import type { Practice } from '../../application/services';
 import { PRIVACY_VERSION } from '../../domain/account/privacy';
 import { cleanInvite, type Nest } from '../../domain/nest/nest';
 import { done, fail, ok, type ErrorCode, type Result } from '../../domain/shared/result';
+import { NO_RUN } from '../../domain/streak/streak';
 import { createDemoLife, emptyLife, exampleLife, type Life } from './demoLife';
 import { createDemoMoney, emptyBook, exampleLedger, PARTNER, type Book } from './demoMoney';
 
@@ -17,7 +18,7 @@ const newAccount = (id: string, email: string, password: string, fullName: strin
   },
 });
 
-type Gateways = { auth: AuthGateway; nests: NestGateway; money: MoneyGateway; calendar: CalendarGateway; goals: GoalGateway; notes: NoteGateway; practice: Practice };
+type Gateways = { auth: AuthGateway; nests: NestGateway; money: MoneyGateway; calendar: CalendarGateway; goals: GoalGateway; notes: NoteGateway; market: MarketGateway; chores: ChoreGateway; streak: StreakGateway; practice: Practice };
 
 export function createDemoGateways(): Gateways {
   const accounts = new Map<string, Account>(), listeners = new Set<(event: AuthEvent) => void>();
@@ -79,9 +80,13 @@ export function createDemoGateways(): Gateways {
       acceptPrivacy: (version) => edit((nest) => ({ ...nest, profile: { ...nest.profile, privacy: version } })),
       savePlan: (_, plan) => edit((nest) => ({ ...nest, plan })),
       createInvite: () => slow(ok({ code: 'NIDO-2M8R-T4HC', expiresAt: new Date(Date.now() + 86_400_000).toISOString() })),
-      join: (code) => (code === cleanInvite(INVITE) ? edit((nest) => ({ ...nest, partner: { userId: PARTNER, seat: 2, income: 0, birthday: '05-21', bird: { name: 'Lucía', color: 'coral' } } })) : refuse('invite_invalid')),
+      join(code) {
+        if (code !== cleanInvite(INVITE)) return refuse('invite_invalid');
+        if (current) current.life = { ...current.life, streak: { ...current.life.streak, theirs: true } };
+        return edit((nest) => ({ ...nest, partner: { userId: PARTNER, seat: 2, income: 0, birthday: '05-21', bird: { name: 'Lucía', color: 'coral' } } }));
+      },
       leave() {
-        if (current) current.life = { ...current.life, events: current.life.events.filter((event) => !event.anniversary) };
+        if (current) current.life = { ...current.life, events: current.life.events.filter((event) => !event.anniversary), chores: current.life.chores.map((chore) => ({ ...chore, who: current!.id })), streak: { ...current.life.streak, run: NO_RUN, theirs: false, nudged: false } };
         return edit((nest) => ({ ...nest, partner: null }));
       },
       deleteAccount: () => { if (current) accounts.delete(current.email); return enter(null); },

@@ -13,6 +13,7 @@ export function hourText(time: string) {
   return `${hour}:${String(minute).padStart(2, '0')}\u00a0${late ? 'p' : 'a'}.\u00a0m.`;
 }
 
+export const shortDay = (date: IsoDate) => WEEKDAYS[weekday(date)]!;
 export const awayText = (days: number) => ['Hoy', 'Mañana'][days] ?? `En ${days} días`;
 export const fullDate = (date: IsoDate, now: IsoDate) => (parts(date).year === parts(now).year ? longDate(date) : `${longDate(date)} de ${parts(date).year}`);
 
@@ -27,4 +28,4 @@ export function itemLook(item: AgendaItem, { me, profile: { paydays } }: Nest): 
 
 const withHour = ({ item }: Coming, text: string) => (item.type === 'event' && item.event.startsAt ? `${text}, ${hourText(item.event.startsAt)}` : text);
 export const comingDate = (coming: Coming, now: IsoDate) => withHour(coming, fullDate(coming.date, now));
-export const comingShort = (coming: Coming) => withHour(coming, `${WEEKDAYS[weekday(coming.date)]} ${shortDate(coming.date)}`);
+export const comingShort = (coming: Coming) => withHour(coming, `${shortDay(coming.date)} ${shortDate(coming.date)}`);

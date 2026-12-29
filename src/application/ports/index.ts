@@ -1,12 +1,15 @@
 import type { IsoDate } from '../../domain/calendar/dates';
 import type { EventDraft, NestEvent } from '../../domain/calendar/events';
+import type { Chore, ChorePlan, TurnChange } from '../../domain/chores/chores';
 import type { Goal, GoalDraft } from '../../domain/goals/goals';
+import type { Market, Purchase, ThingDraft } from '../../domain/market/market';
 import type { BillDraft, Ledger, Movement, MovementDraft } from '../../domain/money/ledger';
 import type { MonthPlan } from '../../domain/money/split';
 import type { Bird, Invite, Nest, Profile } from '../../domain/nest/nest';
 import type { Note, NoteDraft } from '../../domain/notes/notes';
-import type { ReminderGroup } from '../../domain/reminders/reminders';
+import type { LiveChoices, ReminderGroup } from '../../domain/reminders/reminders';
 import type { Result } from '../../domain/shared/result';
+import type { DecorId, Streak } from '../../domain/streak/streak';
 
 export type User = { id: string; email: string };
 export type AuthEvent = { user: User | null; recovering: boolean };
@@ -69,6 +72,33 @@ export interface NoteGateway {
   keep(id: string, kept: boolean): Promise<Result>;
 }
 
+export interface MarketGateway {
+  load(): Promise<Result<Market>>;
+  add(id: string, draft: ThingDraft): Promise<Result>;
+  edit(id: string, draft: ThingDraft): Promise<Result>;
+  mark(id: string, got: boolean): Promise<Result>;
+  remove(id: string): Promise<Result>;
+  buy(id: string, purchase: Purchase, things: string[]): Promise<Result>;
+  saveBudget(nestId: string, budget: number): Promise<Result>;
+}
+
+export interface ChoreGateway {
+  load(): Promise<Result<Chore[]>>;
+  add(id: string, plan: ChorePlan): Promise<Result>;
+  edit(id: string, plan: ChorePlan): Promise<Result>;
+  mark(id: string, on: IsoDate | null): Promise<Result>;
+  pass(id: string, turn: TurnChange): Promise<Result>;
+  thank(id: string): Promise<Result>;
+  remove(id: string): Promise<Result>;
+}
+
+export interface StreakGateway {
+  visit(): Promise<Result<Streak>>;
+  show(id: DecorId, shown: boolean): Promise<Result>;
+  celebrate(until: string): Promise<Result>;
+  nudge(): Promise<Result>;
+}
+
 export type AlertPermission = 'unasked' | 'granted' | 'denied' | 'missing';
 export type Alert = { at: Date; title: string; body: string; group: ReminderGroup };
 
@@ -76,7 +106,7 @@ export interface AlertGateway {
   permission(): Promise<AlertPermission>;
   ask(): Promise<AlertPermission>;
   test(): Promise<Result>;
-  replace(alerts: Alert[]): Promise<void>;
+  replace(alerts: Alert[], live: LiveChoices): Promise<void>;
   wipe(): Promise<void>;
   watch(listener: (group: ReminderGroup) => void): () => void;
 }
@@ -87,7 +117,16 @@ export interface KeyValueStore {
   remove(key: string): Promise<void>;
 }
 
+export interface ConnectionGateway {
+  on(): boolean;
+  back(ms: number): Promise<void>;
+  watch(listener: (on: boolean) => void): () => void;
+  restart(): void;
+}
+
 export interface VersionGateway {
+  current(): string;
+  save(): void;
   newer(): Promise<string | null>;
   open(version: string): void;
 }

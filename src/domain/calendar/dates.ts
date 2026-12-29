@@ -9,6 +9,7 @@ const WEEKDAYS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado
 const pad = (n: number, size = 2) => String(n).padStart(size, '0');
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
+export const weekdayName = (day: number) => WEEKDAYS[day] ?? '';
 export const monthName = (month: number) => MONTHS[month - 1] ?? '';
 export const isoDate = (year: number, month: number, day: number): IsoDate => `${pad(year, 4)}-${pad(month)}-${pad(day)}`;
 export const daysInMonth = (year: number, month: number) => new Date(Date.UTC(year, month, 0)).getUTCDate();

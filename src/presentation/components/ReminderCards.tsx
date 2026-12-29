@@ -11,7 +11,9 @@ import { useSession } from '../session/SessionProvider';
 import { color, plumes } from '../theme/theme';
 import { Button, Card, ErrorText, Text } from './ui';
 
-const WEB = Platform.OS === 'web', OFF = plumes.gris.main, THUMB = WEB ? { activeThumbColor: color.white } : {};
+const WEB = Platform.OS === 'web', OFF = plumes.gris.main, THUMB = WEB ? { activeThumbColor: color.white } : {}, MOUSE = WEB && matchMedia('(hover: hover) and (pointer: fine)').matches;
+// Las noticas, los oficios y la racha los avisa el servidor, y a la app instalada solo le llega lo que ella misma programa.
+const CHOICES = GROUPS.filter(({ id }) => WEB || !['notes', 'chores', 'streak'].includes(id)), PROMISE = `Te avisamos antes de cada pago, cita y fecha especial${WEB ? ', cuando te toque un oficio, cuando te dejen una notica y si la racha se va a apagar' : ''}.`;
 
 function useAttempt(work: () => Promise<Result | null>, joy: string) {
   const cheer = useCheer(), [busy, setBusy] = useState(false), [wrong, setWrong] = useState('');
@@ -35,7 +37,7 @@ export function ReminderOffer() {
   return (
     <Card style={{ backgroundColor: color.mint, gap: 10 }}>
       <Text weight="bold" size={20}>Que no se les pase nada</Text>
-      <Text>Te avisamos antes de cada pago, cita y fecha especial.</Text>
+      <Text>{PROMISE}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}><EnableButton style={styles.wide} /><Button label="Ahora no" look="white" height={48} style={styles.half} onPress={() => change({ offered: true })} /></View>
     </Card>
   );
@@ -50,7 +52,7 @@ export function ReminderCard() {
       <Text weight="bold" size={20} accessibilityRole="header">Recordatorios</Text>
       {permission === 'granted' ? (
         <>
-          {GROUPS.map(({ id, label, note }) => (
+          {CHOICES.map(({ id, label, note }) => (
             <View key={id} style={styles.row}>
               <View style={{ flex: 1 }}><Text weight="medium">{label}</Text><Text size={14} tone={color.soft}>{note}</Text></View>
               <Switch accessibilityLabel={`Avisos de ${label.toLowerCase()}`} value={settings[id]} onValueChange={(on) => change({ [id]: on })} trackColor={{ true: color.blue, false: OFF }} ios_backgroundColor={OFF} thumbColor={color.white} {...THUMB} />
@@ -63,13 +65,13 @@ export function ReminderCard() {
           <TestAlert />
         </>
       ) : permission === 'missing' ? (
-        <Text size={15} style={{ marginTop: 6 }}>Los avisos llegan cuando Quenido está en la pantalla de inicio. En Safari toca Compartir, luego Agregar a inicio, y ábrela desde el ícono.</Text>
+        <Text size={15} style={{ marginTop: 6 }}>{MOUSE ? 'Este navegador no puede mostrar avisos. Actívalos desde tu celular o prueba con Chrome o Edge.' : 'Los avisos llegan cuando Quenido está en la pantalla de inicio. En Safari toca Compartir, luego Agregar a inicio, y ábrela desde el ícono.'}</Text>
       ) : permission === 'denied' && WEB ? (
-        <Text size={15} style={{ marginTop: 6 }}>Los avisos están apagados. En el iPhone se prenden en Ajustes, Notificaciones, Quenido.</Text>
+        <Text size={15} style={{ marginTop: 6 }}>{MOUSE ? 'Los avisos están apagados. Se prenden en los permisos de esta página, en el botón que está junto a la dirección.' : 'Los avisos están apagados. En el iPhone se prenden en Ajustes, Notificaciones, Quenido.'}</Text>
       ) : permission === 'denied' ? (
         <View style={styles.ask}><Text size={15}>Los avisos de Quenido están apagados en los ajustes del iPhone.</Text><Button label="Abrir ajustes" look="ghost" height={46} onPress={() => void Linking.openSettings()} /></View>
       ) : (
-        <View style={styles.ask}><Text size={15}>Te avisamos antes de cada pago, cita y fecha especial.</Text><EnableButton /></View>
+        <View style={styles.ask}><Text size={15}>{PROMISE}</Text><EnableButton /></View>
       )}
     </Card>
   );

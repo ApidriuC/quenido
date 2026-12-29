@@ -2,9 +2,11 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { longDate, parts, type IsoDate } from '../../domain/calendar/dates';
 import { Couple, Scene } from '../art/Scene';
+import { Stage } from '../art/stage';
 import { AnniversaryField } from '../components/calendar';
 import { FormScroll } from '../components/form';
 import { Button, ErrorText, Text, TextButton } from '../components/ui';
+import { useSize } from '../components/useSize';
 import { useAnniversary } from '../session/useAnniversary';
 import { useNest, useSession } from '../session/SessionProvider';
 import { color, plumes } from '../theme/theme';
@@ -14,18 +16,18 @@ const BITS = [[40, 120, 20], [92, 70, -30], [150, 132, 45], [214, 60, 10], [268,
 const sinceText = (date: IsoDate) => `${longDate(date)} de ${parts(date).year}`;
 
 export function ReadyScreen() {
-  const { setFlow, date } = useSession(), { me, partner } = useNest(), { bottom } = useSafeAreaInsets(), { day, setDay, form, save, known } = useAnniversary();
+  const { setFlow, date } = useSession(), { me, partner } = useNest(), { bottom } = useSafeAreaInsets(), wide = useSize() !== 'phone', { day, setDay, form, save, known } = useAnniversary();
   return (
     <View style={{ flex: 1 }}>
       <View style={StyleSheet.absoluteFill}>
-        <Scene height={844} nestY={360} scale={1.3} sun={[318, 92]} fill label="Los dos pajaritos juntos en su nido"><Couple mine={plumes[me.bird.color]} theirs={plumes[partner?.bird.color ?? 'gris']} /></Scene>
+        <Stage.Provider value={wide ? 0 : null}><Scene height={844} nestY={360} scale={1.3} sun={[318, 92]} fill label="Los dos pajaritos juntos en su nido"><Couple mine={plumes[me.bird.color]} theirs={plumes[partner?.bird.color ?? 'gris']} /></Scene></Stage.Provider>
       </View>
       {BITS.map(([left, top, turn], i) => (
         <View key={i} style={{ position: 'absolute', left: `${left / 3.9}%`, top, width: i % 2 ? 10 : 14, height: i % 3 ? 10 : 18, borderRadius: i % 3 ? 9 : 4, backgroundColor: TONES[i % TONES.length], transform: [{ rotate: `${turn}deg` }] }} />
       ))}
       <FormScroll form={form} style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, paddingTop: 120, paddingHorizontal: 16, paddingBottom: bottom + 24 }}>
         <View style={styles.low}>
-          <View style={styles.card}>
+          <View style={[styles.card, wide && styles.short]}>
             <Text weight="bold" size={32} accessibilityRole="header" style={{ textAlign: 'center' }}>¡Ya comparten nido!</Text>
             <Text size={18} style={{ textAlign: 'center', marginTop: 8, marginBottom: 18 }}>{me.bird.name} y {partner?.bird.name}</Text>
             {known ? (
@@ -50,6 +52,7 @@ export function ReadyScreen() {
 
 const styles = StyleSheet.create({
   low: { flexGrow: 1, justifyContent: 'flex-end' },
+  short: { width: '100%', maxWidth: 480, alignSelf: 'center' },
   card: { paddingTop: 24, paddingHorizontal: 20, paddingBottom: 20, borderRadius: 32, backgroundColor: color.white },
   known: { alignItems: 'center', gap: 2, marginBottom: 18, paddingVertical: 14, borderRadius: 24, backgroundColor: color.blush },
 });

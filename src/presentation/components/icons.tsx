@@ -4,9 +4,12 @@ import { iconOf, iconsFor, type IconSet } from '../art/icons';
 import { color } from '../theme/theme';
 import { Glyph, Label, TextButton } from './ui';
 
+export const Badge = ({ d, tone, size }: { d: string; tone: string; size: number }) => (
+  <View style={{ width: size, height: size, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: `${tone}24` }}><Glyph d={d} size={Math.round(size * 0.55)} stroke={tone} /></View>
+);
 export function Chip({ icon, size = 42 }: { icon: string; size?: number }) {
   const { d, tone } = iconOf(icon);
-  return <View style={{ width: size, height: size, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: `${tone}24` }}><Glyph d={d} size={Math.round(size * 0.55)} stroke={tone} /></View>;
+  return <Badge d={d} tone={tone} size={size} />;
 }
 
 const FEW = 14;

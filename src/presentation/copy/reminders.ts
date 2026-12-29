@@ -1,4 +1,4 @@
-import type { BillReminder, DateReminder, GoalReminder, Reminder, ReminderGroup } from '../../domain/reminders/reminders';
+import type { BillReminder, ChoreReminder, DateReminder, GoalReminder, Reminder, ReminderGroup } from '../../domain/reminders/reminders';
 import { hourText } from './calendar';
 import { listed } from './words';
 
@@ -6,6 +6,9 @@ export const GROUPS: { id: ReminderGroup; label: string; note: string }[] = [
   { id: 'bills', label: 'Pagos', note: '3 días antes, el día que vence y al otro día si falta.' },
   { id: 'dates', label: 'Fechas', note: 'Citas: un día y 2 horas antes. Cumpleaños y aniversario: una semana antes y ese día.' },
   { id: 'goals', label: 'Huevitos', note: '3 días antes de acabar el mes, si falta la cuota.' },
+  { id: 'notes', label: 'Noticas', note: 'Apenas tu pareja te deje una.' },
+  { id: 'chores', label: 'Oficios', note: 'A la hora de cada uno, a quien le toque.' },
+  { id: 'streak', label: 'Racha', note: 'A las 8 de la noche, si hoy no has entrado, y cuando tu pareja te espere.' },
 ];
 
 type Words = { title: string; body: string };
@@ -29,4 +32,14 @@ const goalText = ({ names }: GoalReminder): Words => (names.length > 1
   ? { title: `A ${names.length} huevitos les falta la cuota de este mes`, body: `${listed(names)}. Quedan 3 días.` }
   : { title: `A ${names[0]} le falta la cuota de este mes`, body: 'Quedan 3 días para ponerla.' });
 
-export const reminderText = (reminder: Reminder): Words => (reminder.group === 'bills' ? billText(reminder) : reminder.group === 'dates' ? dateText(reminder) : goalText(reminder));
+const END = 'Al terminar, márcalo en Oficios.';
+const choreText = ({ names }: ChoreReminder): Words => (names.length > 1 ? { title: `Te tocan ${names.length} oficios`, body: `${names.join(', ')}. ${END}` } : { title: `Te toca: ${names[0]}`, body: END });
+
+export function reminderText(reminder: Reminder): Words {
+  switch (reminder.group) {
+    case 'bills': return billText(reminder);
+    case 'dates': return dateText(reminder);
+    case 'goals': return goalText(reminder);
+    case 'chores': return choreText(reminder);
+  }
+}

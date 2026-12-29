@@ -4,7 +4,8 @@ import { View } from 'react-native';
 import { Svg } from 'react-native-svg';
 import { MIN_PASSWORD, checkRegistration, cleanPhone, formatPhone } from '../../domain/account/credentials';
 import { today } from '../../domain/calendar/dates';
-import { EGG_BLUE, PeekingEgg } from '../art/Egg';
+import { EGG_BLUE, EGG_YELLOW, PeekingEgg } from '../art/Egg';
+import { Scene } from '../art/Scene';
 import { BirthField } from '../components/calendar';
 import { Check, EmailField, Field, PasswordField } from '../components/fields';
 import { FormScreen } from '../components/layout';
@@ -24,7 +25,9 @@ export function RegisterScreen() {
     router.push('/verify');
   });
   return (
-    <FormScreen form={action} onBack={() => router.back()} step={1} gap={12}>
+    <FormScreen form={action} onBack={() => router.back()} step={1} gap={12} aside={
+      <Scene height={420} nestY={290} scale={1.1} sun={[320, 70]} label="Dos huevitos se miran desde su nido"><PeekingEgg x={138} y={236} look={EGG_BLUE} /><PeekingEgg x={254} y={238} flip look={EGG_YELLOW} /></Scene>
+    }>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
         <View style={{ flex: 1 }}><Title note="Cuéntanos quién llega al nido.">Crea tu cuenta</Title></View>
         <Svg width={84} height={88} viewBox="-60 -80 120 146"><PeekingEgg flip look={EGG_BLUE} /></Svg>

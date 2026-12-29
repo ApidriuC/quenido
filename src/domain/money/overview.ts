@@ -24,7 +24,7 @@ export function overview(nest: Nest, ledger: Ledger, date: IsoDate): Overview {
 }
 
 export function leftAfter(nest: Nest, { movements, start }: Pick<Ledger, 'movements' | 'start'>, date: IsoDate, draft: MovementDraft, replaced: string): Balances {
-  const old = movements.find((m) => m.id === replaced), next: Movement = { ...draft, id: replaced, ownerId: nest.me.userId, household: false, toGoal: old?.toGoal ?? draft.goalId !== null };
+  const old = movements.find((m) => m.id === replaced), next: Movement = { ...draft, id: replaced, ownerId: nest.me.userId, household: false, things: null, toGoal: old?.toGoal ?? draft.goalId !== null };
   return balances(nest.plan, nestIncomes(nest), { start, movements: [...movements.filter((m) => m !== old), next] }, nest.me, date);
 }
 

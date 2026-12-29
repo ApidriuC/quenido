@@ -5,15 +5,16 @@ import { formatMoney } from '../../domain/money/money';
 import { GoalEgg } from '../art/GoalEgg';
 import { Page } from '../components/layout';
 import { Button, Card, PEN, PLUS, RoundButton, Text } from '../components/ui';
+import { useCells } from '../components/useSize';
 import { useCheer } from '../session/CheerProvider';
 import { useHome } from '../session/SessionProvider';
 import { useMoney } from '../session/useMoney';
 import { color } from '../theme/theme';
 
-function GoalCard({ goal, put }: { goal: Goal; put: number }) {
+function GoalCard({ goal, put, share }: { goal: Goal; put: number; share: number }) {
   const router = useRouter(), cheer = useCheer(), percent = goalPercent(goal), born = percent >= 100;
   return (
-    <View style={styles.cell}>
+    <View style={{ width: `${100 / share}%`, padding: 6 }}>
       <Card style={styles.card}>
         <View style={styles.pen}><RoundButton label={`Personalizar ${goal.name}`} d={PEN} size={44} back={color.blush} onPress={() => router.push({ pathname: '/goal', params: { id: goal.id } })} /></View>
         <GoalEgg accessory={goal.accessory} color={goal.color} percent={percent} width={106} />
@@ -31,7 +32,7 @@ function GoalCard({ goal, put }: { goal: Goal; put: number }) {
 }
 
 export function GoalsScreen() {
-  const router = useRouter(), { goals } = useHome(), { ledger, view } = useMoney(), create = () => router.push('/goal');
+  const router = useRouter(), { goals } = useHome(), { ledger, view } = useMoney(), cells = useCells(), create = () => router.push('/goal');
   return (
     <Page>
       <View style={styles.head}>
@@ -39,7 +40,7 @@ export function GoalsScreen() {
         <RoundButton label="Nuevo huevito" d={PLUS} back={color.blue} stroke={color.white} onPress={create} />
       </View>
       {goals.length && view.saving ? <Card style={styles.ready}><Text style={{ flex: 1 }}>Listo para poner en los huevitos</Text><Text weight="bold" size={18}>{formatMoney(view.saving)}</Text></Card> : null}
-      {goals.length ? <View style={styles.grid}>{goals.map((goal) => <GoalCard key={goal.id} goal={goal} put={ledger.put[goal.id] ?? 0} />)}</View> : (
+      {goals.length ? <View style={styles.grid}>{goals.map((goal) => <GoalCard key={goal.id} goal={goal} put={ledger.put[goal.id] ?? 0} share={cells} />)}</View> : (
         <Card style={styles.empty}>
           <GoalEgg accessory="playa" color="#ffd63d" percent={30} width={132} />
           <Text weight="bold" size={20} style={{ textAlign: 'center' }}>¿Con qué sueñan?</Text>
@@ -55,7 +56,6 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   ready: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, backgroundColor: color.mint },
   grid: { flexDirection: 'row', flexWrap: 'wrap', margin: -6 },
-  cell: { width: '50%', padding: 6 },
   card: { flex: 1, alignItems: 'center', paddingTop: 14, paddingHorizontal: 12, paddingBottom: 12 },
   pen: { position: 'absolute', right: 6, top: 6, zIndex: 1 },
   name: { marginTop: 8, lineHeight: 20, textAlign: 'center' },

@@ -3,6 +3,7 @@ import { Animated, StyleSheet, View, useWindowDimensions, type ViewStyle } from 
 import { Ellipse, Svg } from 'react-native-svg';
 import { BirdIcon } from '../art/Bird';
 import { Clouds, HILLS, Hills, LAWN, Lawn, SKY } from '../art/Meadow';
+import { coverWith } from '../theme/size';
 import { color, plumes, type Plume } from '../theme/theme';
 import { Enter, useLoop, useStill } from './motion';
 import { Text } from './ui';
@@ -52,20 +53,21 @@ export function LoadingBird({ size, plume }: { size: number; plume: Plume }) {
   return <View style={{ paddingTop: size * 0.24 }}><Waiting><Hopper time={time} size={size} plume={plume} /></Waiting></View>;
 }
 
-const TALL = 844, WIDE = 390, BIRD = 140, FEET = 514;
+const TALL = 844, WIDE = 390, BIRD = 140, FEET = 514, MOST = 1.25;
 
 export function LoadingScene({ stopped = false, children }: { stopped?: boolean; children?: ReactNode }) {
-  const still = useStill(), quiet = still || stopped, { width, height } = useWindowDimensions(), scale = Math.max(width / WIDE, height / TALL);
+  const still = useStill(), quiet = still || stopped, { width, height } = useWindowDimensions(), scale = Math.max(Math.min(width / WIDE, MOST), height / TALL);
   const time = useLoop(HOPS * HOP_LASTS, quiet), breeze = useLoop(40_000, quiet), hills = useLoop(24_000, quiet);
   const left = (width - WIDE * scale) / 2, at = (y: number) => height / 2 + (y - TALL / 2) * scale, size = BIRD * scale, bird = <Hopper time={time} size={size} plume={plumes.azul} />;
+  const sky = coverWith(SKY.width * scale, left, width), land = coverWith(HILLS.width * scale, left, width);
   const glide = (by: Animated.Value, strip: number) => ({ transform: [{ translateX: by.interpolate({ inputRange: [0, 1], outputRange: [0, -strip * scale] }) }] });
   return (
     <View style={styles.sky}>
       <View aria-hidden importantForAccessibility="no-hide-descendants" pointerEvents="none" style={StyleSheet.absoluteFill}>
         <View style={[styles.halo, { top: at(92), left: left + 235 * scale, width: 116 * scale, height: 116 * scale, borderRadius: 58 * scale }]}><View style={{ width: 72 * scale, height: 72 * scale, borderRadius: 36 * scale, backgroundColor: color.yellow }} /></View>
-        <Animated.View style={[styles.strip, { top: at(SKY.top), left }, glide(breeze, SKY.width)]}><Clouds scale={scale} /></Animated.View>
-        <Animated.View style={[styles.strip, { top: at(HILLS.top), left }, glide(hills, HILLS.width)]}><Hills scale={scale} /></Animated.View>
-        <Animated.View style={[styles.strip, { top: at(LAWN.top), left, transform: [{ translateX: follow(time, ({ way }) => -way * LAWN.width * scale) }] }]}><Lawn scale={scale} /></Animated.View>
+        <Animated.View style={[styles.strip, { top: at(SKY.top), left: sky.start }, glide(breeze, SKY.width)]}><Clouds scale={scale} times={sky.times} /></Animated.View>
+        <Animated.View style={[styles.strip, { top: at(HILLS.top), left: land.start }, glide(hills, HILLS.width)]}><Hills scale={scale} times={land.times} /></Animated.View>
+        <Animated.View style={[styles.strip, { top: at(LAWN.top), left: land.start, transform: [{ translateX: follow(time, ({ way }) => -way * LAWN.width * scale) }] }]}><Lawn scale={scale} times={land.times} /></Animated.View>
       </View>
       <View style={[styles.bird, { top: at(FEET) - size }]}>{children ? bird : <Waiting box={styles.sign}>{bird}</Waiting>}</View>
       {children}

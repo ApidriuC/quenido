@@ -8,12 +8,12 @@ import { addOnce, changeOne, everyRow, quiet, settle } from './request';
 type BillRow = { id: string; owner_id: string | null; name: string; icon: string; amount: number; due_day: number; personal: boolean; main: boolean; created_at: string };
 type MovementRow = {
   id: string; owner_id: string | null; name: string; icon: string; amount: number; flow: 'in' | 'out'; source: Source;
-  moved_on: string; bill_id: string | null; due_on: string | null; goal_id: string | null; household: boolean; to_goal: boolean;
+  moved_on: string; bill_id: string | null; due_on: string | null; goal_id: string | null; household: boolean; to_goal: boolean; things: number | null;
 };
 type TotalsRow = Balances & { put: Record<string, number> };
 
 const BILL = 'id, owner_id, name, icon, amount, due_day, personal, main, created_at';
-const MOVEMENT = 'id, owner_id, name, icon, amount, flow, source, moved_on, bill_id, due_on, goal_id, household, to_goal';
+const MOVEMENT = 'id, owner_id, name, icon, amount, flow, source, moved_on, bill_id, due_on, goal_id, household, to_goal, things';
 
 const toBill = (row: BillRow): Bill => ({
   id: row.id, ownerId: row.owner_id, name: row.name, icon: row.icon, amount: row.amount,
@@ -21,7 +21,7 @@ const toBill = (row: BillRow): Bill => ({
 });
 const toMovement = (row: MovementRow): Movement => ({
   id: row.id, ownerId: row.owner_id, name: row.name, icon: row.icon, amount: row.amount, flow: row.flow, source: row.source,
-  movedOn: row.moved_on, billId: row.bill_id, dueOn: row.due_on, goalId: row.goal_id, household: row.household, toGoal: row.to_goal,
+  movedOn: row.moved_on, billId: row.bill_id, dueOn: row.due_on, goalId: row.goal_id, household: row.household, toGoal: row.to_goal, things: row.things,
 });
 const fromBill = (d: BillDraft) => ({ name: d.name, icon: d.icon, amount: d.amount, due_day: d.dueDay, personal: d.personal, main: d.main });
 const fromMovement = (d: MovementDraft) => ({ name: d.name, icon: d.icon, amount: d.amount, flow: d.flow, source: d.source, moved_on: d.movedOn });
